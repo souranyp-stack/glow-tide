@@ -1,0 +1,1328 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Glow Tide · a night shore you can touch</title>
+  <meta name="description" content="Write with light, build a sand castle, skip a stone. A live WebGL beach in one HTML file, no libraries." />
+  <meta property="og:title" content="Glow Tide · a night shore you can touch" />
+  <meta property="og:description" content="Write with light, build a sand castle, skip a stone. One HTML file, no libraries." />
+  <meta property="og:image" content="https://souranyp-stack.github.io/glow-tide/docs/share.jpg" />
+  <meta property="og:url" content="https://souranyp-stack.github.io/glow-tide/" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://souranyp-stack.github.io/glow-tide/docs/share.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    /* ===== Demo page: a night shore, the component framed like a photograph ===== */
+    * { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body { min-height: 100vh; min-height: 100svh; color: #c9d3dc; font: 400 14px/1.5 Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased;
+      background: radial-gradient(120% 70% at 50% 0%, #0d1522 0%, #07090d 55%, #050608 100%); }
+    body::before { content: ''; position: fixed; inset: 0; pointer-events: none; opacity: .5; mix-blend-mode: soft-light;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+    .stage { position: relative; min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; gap: 12px; padding: clamp(8px, 1.6vw, 20px); }
+    glow-tide { flex: 1 1 auto; width: 100%; height: calc(100svh - clamp(8px, 1.6vw, 20px) * 2 - 56px); min-height: 460px; max-height: 1000px; border-radius: clamp(14px, 1.8vw, 24px);
+      box-shadow: 0 0 0 1px rgba(150, 205, 255, .08), 0 1px 0 rgba(255, 255, 255, .05) inset, 0 34px 70px -34px rgba(0, 0, 0, .95),
+        0 40px 120px -46px rgba(20, 160, 255, calc(.1 + var(--glow, 0) * .45)); }
+    glow-tide h1 { margin: 0; font: 400 clamp(46px, 8.6vw, 124px)/.92 'Instrument Serif', Georgia, serif; letter-spacing: -.012em; }
+    glow-tide h1 em { font-style: italic; padding-right: .06em; }
+    glow-tide p { margin: .85em auto 0; max-width: 30em; font-size: clamp(14px, 1.25vw, 17px); line-height: 1.45; color: rgba(214, 226, 238, .74); text-wrap: balance; }
+    .bar { display: flex; align-items: center; justify-content: space-between; gap: 10px 18px; flex-wrap: wrap; min-height: 44px; padding: 0 4px; font-size: 13px; color: #8692a0; }
+    .bar b { color: #c4d6e6; font-weight: 500; }
+    kbd { font: 500 11px/1 Inter, sans-serif; color: #cfe3f2; padding: 3px 6px 2px; border-radius: 5px; background: rgba(255, 255, 255, .06); box-shadow: inset 0 -1px 0 rgba(255, 255, 255, .08), 0 0 0 1px rgba(255, 255, 255, .1); }
+    .send { appearance: none; border: 0; cursor: pointer; display: inline-flex; align-items: center; gap: 9px; padding: 10px 16px 10px 13px; border-radius: 999px;
+      font: 500 13px/1 Inter, sans-serif; color: #e6f6ff; background: linear-gradient(180deg, rgba(40, 70, 100, .55), rgba(10, 22, 36, .8));
+      box-shadow: inset 0 1px 0 rgba(190, 235, 255, .22), 0 0 0 1px rgba(120, 200, 255, .22), 0 6px 18px -8px rgba(0, 0, 0, .9), 0 0 22px -6px rgba(40, 170, 255, .45);
+      transition: box-shadow .2s, transform .12s; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+    .send svg { width: 18px; height: 12px; }
+    .tools { display: inline-flex; padding: 3px; gap: 2px; border-radius: 999px; background: rgba(10, 20, 32, .7); box-shadow: inset 0 0 0 1px rgba(120, 200, 255, .14); }
+    .tools button { appearance: none; border: 0; cursor: pointer; padding: 8px 14px; border-radius: 999px; font: 500 13px/1 Inter, sans-serif; color: #8fa3b6; background: none;
+      transition: color .15s, background .2s, box-shadow .2s; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+    .tools button:hover { color: #d6e8f6; }
+    .tools button[aria-checked="true"] { color: #e6f6ff; background: linear-gradient(180deg, rgba(50, 90, 130, .6), rgba(16, 34, 54, .9)); box-shadow: inset 0 1px 0 rgba(190, 235, 255, .2), 0 0 0 1px rgba(120, 200, 255, .25), 0 0 16px -6px rgba(40, 170, 255, .6); }
+    .tools button:focus-visible { outline: 2px solid #8fdcff; outline-offset: 2px; }
+    .hint { flex: 1 1 260px; }
+    .send:hover { box-shadow: inset 0 1px 0 rgba(190, 235, 255, .3), 0 0 0 1px rgba(140, 215, 255, .4), 0 6px 18px -8px rgba(0, 0, 0, .9), 0 0 30px -4px rgba(40, 170, 255, .65); }
+    .send.on { transform: translateY(1px) scale(.98); }
+    .send:focus-visible { outline: 2px solid #8fdcff; outline-offset: 3px; }
+    @media (max-width: 560px) { .bar { justify-content: center; text-align: center; } .bar .hint { flex-basis: 100%; order: 3; } glow-tide { height: calc(100svh - 120px); } }
+    @media (prefers-reduced-motion: reduce) { .send { transition: none; } }
+    /* film mode (?film=16x9 or ?film=9x16): the component alone, edge to edge */
+    .film body::before, .film .bar { display: none; }
+    .film .stage { padding: 0; min-height: 0; }
+    .film glow-tide { height: 100vh; min-height: 0; max-height: none; border-radius: 0; box-shadow: none; }
+    .film-9x16 glow-tide h1 { font-size: 15.5vw; }
+    .film-9x16 glow-tide p { font-size: 3.3vw; max-width: 24em; }
+    /* demo mode (?demo=write|castle|stone): the whole page with a drawn cursor using the bar, for the promo */
+    #cur { position: fixed; left: 0; top: 0; width: 0; height: 0; pointer-events: none; z-index: 99; }
+    #cur svg { position: absolute; left: -2px; top: -1px; width: 21px; height: 30px; transform-origin: 2px 1px; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .55)); }
+    #cur i { position: absolute; left: -17px; top: -17px; width: 34px; height: 34px; border-radius: 50%; box-shadow: 0 0 0 1.5px rgba(200, 238, 255, .9), 0 0 14px rgba(90, 190, 255, .6); opacity: 0; }
+    .demo glow-tide { min-height: 0; }
+    .demo .tools button.hov { color: #d6e8f6; }
+    .demo .send.hov { box-shadow: inset 0 1px 0 rgba(190, 235, 255, .3), 0 0 0 1px rgba(140, 215, 255, .4), 0 6px 18px -8px rgba(0, 0, 0, .9), 0 0 30px -4px rgba(40, 170, 255, .65); }
+  </style>
+</head>
+<body>
+  <main class="stage">
+    <glow-tide id="tide" intensity="1" tide="7">
+      <h1>Make <em>waves</em></h1>
+      <p>A night shore of glowing plankton. Write on the wet sand with light, and let the next wave take it.</p>
+    </glow-tide>
+    <div class="bar">
+      <div class="tools" role="radiogroup" aria-label="What your hand does">
+        <button type="button" role="radio" aria-checked="true" data-tool="write">Write</button>
+        <button type="button" role="radio" aria-checked="false" data-tool="castle">Castle</button>
+        <button type="button" role="radio" aria-checked="false" data-tool="stone">Stone</button>
+      </div>
+      <span class="hint" id="hint"><b>Drag on the sand</b> to write with light · drag through the water · <kbd>Space</kbd> sends a wave</span>
+      <button class="send" id="send" type="button"><svg viewBox="0 0 18 12" aria-hidden="true"><path d="M1 9c2.6 0 3-6 6.4-6 2.6 0 2.4 3.4 4.6 3.4 1.6 0 2.4-1.2 5-1.2" fill="none" stroke="#7fd8ff" stroke-width="1.6" stroke-linecap="round"/></svg>Send a wave</button>
+    </div>
+  </main>
+
+  <script>
+  /* =======================================================================
+     <glow-tide> — component script (WebGL, Canvas 2D fallback)
+     A night beach seen from slightly above: stars, a low moon, dark water and wet sand. Waves roll in, break in
+     bioluminescent blue, wash up the sand and drain back. The water surface is a damped wave equation on a small
+     grid (in perspective), and the plankton light is driven by how hard the water moves.
+     Slot:        the headline (default "Make waves"); it catches the light of breaking waves via --glow (0..1).
+     Attributes:  intensity (glow strength, 0..2, default 1), tide (seconds between waves, 3..30, default 7)
+     Properties:  intensity, tide, glow (read-only, current light level 0..1)
+     Methods:     wave(strength = 1)  send a wave now;  stir(x, y)  disturb the water at x, y (0..1 of the box)
+     Events:      wave { strength, auto }   a wave was sent (by tide, key, button or wave())
+                  stir { x, y, kind }       water stirred: kind "splash" (tap), "drag", "key" or "api"
+                  write { points }          a light stroke was written on the sand
+                  wash                      the sea washed the writing away
+     Interaction: hover or drag through the water to light it; tap the water for a splash ring; press and drag on
+                  the sand to write with light. Space (or Enter) sends a wave; arrow keys stir the water at the centre.
+                  Works where click and pointerdown are swallowed (neuform.ai's viewer): presses start from a
+                  window capture-phase pointerdown or touchstart.
+     Reduced motion: no automatic waves, no swell or twinkle; a still scene with a soft static glow along the
+                  shore. The pointer still leaves a gentle glow and writing stays until a wave you send washes it.
+     Pauses offscreen and in hidden tabs. Never makes a sound.
+     ======================================================================= */
+  (() => {
+    const TAG = 'glow-tide';
+    if (customElements.get(TAG)) return;
+    const H0 = .33, F = 1.25, S0 = .4, DT = 1 / 60, TA = 2.2, TB = 1.5, GR = 6.1;
+    const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+    const ss = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
+    const hash = (n) => { n = Math.sin(n * 127.1 + 311.7) * 43758.5453; return n - Math.floor(n); };
+    const n1 = (x) => { const i = Math.floor(x), f = x - i, u = f * f * (3 - 2 * f); return hash(i) * (1 - u) + hash(i + 1) * u; };
+    const zOf = (v) => 1 / (F * (1 - H0) * v), vOf = (z) => 1 / (F * (1 - H0) * z);
+
+    const VS = 'attribute vec2 p;varying vec2 vq;void main(){vq=p*.5+.5;gl_Position=vec4(p,0.,1.);}';
+    const FS = `precision highp float;
+varying vec2 vq;
+uniform vec2 uR, uG2, uI, uWI, uMS; uniform float uT, uH, uF, uA, uG, uSt, uD; uniform vec3 uM, uP;
+uniform sampler2D uS0, uS1, uS2, uS3, uS4, uS5; uniform vec4 uRg[8];
+uniform vec4 uCa[24], uCb[24], uCB; uniform float uCn, uCY;
+const vec3 CY = vec3(.05,.5,1.);
+float hs(vec2 p){ vec3 q = fract(vec3(p.xyx)*.1031); q += dot(q, q.yzx+33.33); return fract((q.x+q.y)*q.z); }
+float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f);
+return mix(mix(hs(i), hs(i+vec2(1,0)), f.x), mix(hs(i+vec2(0,1)), hs(i+vec2(1,1)), f.x), f.y); }
+float fbm(vec2 p){ float s = 0., a = .5; for (int k = 0; k < 4; k++){ s += a*vn(p); p = mat2(1.6,1.2,-1.2,1.6)*p + 7.3; a *= .5; } return s; }
+// thin moonlit cloud: a drifting layer of stretched wisps, thickest a little above the horizon
+float cloudD(vec3 d){
+float e = d.y; if (e < .012) return 0.;
+vec2 u = d.xz/e*vec2(.21, .62) + vec2(uT*.0045, 0.);
+vec2 w = vec2(fbm(u*1.7 + 2.), fbm(u*1.7 + 9.)) - .5;
+float f = fbm(u + w*1.3 + vec2(0., 3.)) + .3*vn(u*5.1 + w*3. + vec2(uT*.01, 7.)) + .14*vn(u*13. + w*5.) - .2;
+return smoothstep(.4, .74, f)*smoothstep(.012, .07, e)*(1. - smoothstep(.22, .55, e))*.92;
+}
+vec3 sky(vec3 d){
+float e = clamp(d.y, 0., 1.);
+vec3 c = mix(vec3(.036,.06,.106), vec3(.006,.011,.028), pow(smoothstep(0., .6, e), .55));
+float m = max(dot(d, uM), 0.);
+c += vec3(.42,.5,.66)*(pow(m, 30.)*.07 + pow(m, 6.)*.025);
+float cd = cloudD(d);
+if (cd > 0.) {
+float sil = pow(m, 900.)*2.2 + pow(m, 160.)*.5 + pow(m, 25.)*.09;
+vec3 cc = mix(vec3(.018,.026,.044), vec3(.62,.68,.8), clamp(sil*(1.25 - cd), 0., 1.)) + vec3(.7,.75,.85)*sil*cd*(1. - cd)*1.6;
+c = mix(c, cc, cd);
+}
+return c;
+}
+vec2 wv(vec2 p, vec2 dr, float k, float w, float a, float pz){
+float f = smoothstep(3., 8., 6.283/(k*pz));
+return dr*(a*k*cos(dot(p, dr)*k - uT*w)*f);
+}
+float vor(vec2 p){
+vec2 i = floor(p), f = fract(p); float d1 = 8., d2 = 8.;
+for (int b = -1; b <= 1; b++) for (int a = -1; a <= 1; a++) {
+vec2 g = vec2(float(a), float(b)), r = g + vec2(hs(i+g), hs(i+g+19.7)) - f; float e = dot(r, r);
+if (e < d1) { d2 = d1; d1 = e; } else if (e < d2) d2 = e;
+}
+return sqrt(d2) - sqrt(d1);
+}
+float wY(float z, float zc, float Y0, float wf, float wb){ float dz = z - zc, w = dz > 0. ? wb : wf; return Y0*exp(-dz*dz/(w*w)); }
+// sand castles: bucket towers and walls as signed distance fields (world units, camera height 1), melting into mounds
+float smin(float a, float b, float k){ float h = clamp(.5 + .5*(b - a)/k, 0., 1.); return mix(b, a, h) - k*h*(1. - h); }
+float cone(vec2 q, float h, float r1, float r2){
+vec2 k1 = vec2(r2, h), k2 = vec2(r2 - r1, 2.*h);
+vec2 ca = vec2(q.x - min(q.x, q.y < 0. ? r1 : r2), abs(q.y) - h);
+vec2 cb = q - k1 + k2*clamp(dot(k1 - q, k2)/dot(k2, k2), 0., 1.);
+float s = (cb.x < 0. && ca.y < 0.) ? -1. : 1.;
+return s*sqrt(min(dot(ca, ca), dot(cb, cb)));
+}
+float part(vec2 q, vec4 b, float u, float nz){
+float r = b.x, H = b.y, m = b.z, wall = b.w;
+float per = wall > .5 ? .06 : r*1.047, f = fract(u/per);
+float nd = min(.26*r, .03)*(1. - smoothstep(0., .3, m))*(wall > .5 ? .7 : 1.);
+float rim = wall > .5 ? 1. : smoothstep(.5, .62, q.x/(r*.84));
+float Ht = (H - nd*(1. - rim*(1. - smoothstep(.5, .56, f)*(1. - smoothstep(.94, 1., f)))))*(1. - m*.45*nz);
+float rib = .045*r*(1. - m)*(.5 + .5*cos(q.y/max(H, .01)*18.85))*smoothstep(.02, .2, q.y/max(H, .01));
+float rad = .003 + r*.45*m*m, r1 = r*(1. + .7*m), r2 = r*(wall > .5 ? .74 : .84)*(1. + .9*m);
+float d = cone(vec2(q.x + rib, q.y - Ht*.5), max(Ht*.5 - rad, .001), max(r1 - rad, .001), max(r2 - rad, .001)) - rad;
+float R = r*(1.7 + .9*m)*(.85 + .3*nz), hm = H*(.95 + .3*nz), g = exp(-q.x*q.x/(R*R)*1.6);
+float dm = (q.y - (hm*g - .02))*.5;
+return mix(d, dm, smoothstep(.35, 1., m));
+}
+float castle(vec3 p){
+float d = 1e3;
+for (int i = 0; i < 24; i++){
+if (float(i) >= uCn) break;
+vec4 a = uCa[i], b = uCb[i];
+vec2 q; float u;
+if (b.w < .5) { vec2 o = p.xz - a.xy; q = vec2(length(o), p.y); u = (atan(o.y, o.x) + 3.1416)*b.x; }
+else { vec2 pa = p.xz - a.xy, ba = a.zw - a.xy; float hh = clamp(dot(pa, ba)/dot(ba, ba), 0., 1.); q = vec2(length(pa - ba*hh), p.y); u = hh*length(ba) + a.x*7.; }
+d = smin(d, part(q, b, u, fbm(p.xz*24. + p.y*10. + float(i)*3.7)), .007);
+}
+return d;
+}
+vec3 cnorm(vec3 p, float e){ vec2 k = vec2(1., -1.);
+return normalize(k.xyy*castle(p + k.xyy*e) + k.yyx*castle(p + k.yyx*e) + k.yxy*castle(p + k.yxy*e) + k.xxx*castle(p + k.xxx*e)); }
+float cshadow(vec3 p, vec3 l, float tmax){ float res = 1., t = .006;
+for (int i = 0; i < 28; i++){ float h = castle(p + l*t); res = min(res, 10.*h/t); t += clamp(h*.8, .006, .12); if (res < .02 || t > tmax) break; }
+return clamp(res, 0., 1.); }
+float spark(vec2 cp, float dens, float t, float sz){
+vec2 c = floor(cp/sz); float r = hs(c);
+if (r > dens) return 0.;
+vec2 o = vec2(hs(c+3.1), hs(c+5.7));
+float life = fract(t*(.3+.45*hs(c+1.3)) + hs(c+9.1));
+float a = smoothstep(0., .06, life)*pow(1.-life, 2.2);
+vec2 d = cp - (c + .2 + .6*o)*sz; float dd = dot(d, d);
+return a*(exp(-dd*1.5)*1.3 + exp(-dd*.1)*.1);
+}
+void main(){
+vec2 px = vq*uR, cp = px/uD;
+float x = vq.x, y = 1. - vq.y, A = uA, pv = 1./uR.y;
+vec3 col; float em = 0., sp = 0.;
+if (y < uH) {
+vec3 rd = normalize(vec3((x-.5)*A*uF, (uH-y)*uF, 1.));
+col = sky(rd);
+float cdS = cloudD(rd);
+vec2 q = vec2(x*A, y);
+vec2 dl = normalize(vec2(1., -.42));
+float dist = dot(q - vec2(.15*A, .3), vec2(-dl.y, dl.x));
+float band = exp(-dist*dist*26.);
+float cl = fbm(q*4.2 + 3.)*fbm(q*9.5 - 2.);
+float lane = smoothstep(.28, .62, fbm(vec2(dot(q, dl)*3., dist*14.) + 11.));
+col += vec3(.07,.074,.09)*band*cl*(.35 + .65*lane)*1.1;
+float md = length(rd - uM), mr = .0165, pa = uF*pv;
+for (int l = 0; l < 2; l++) {
+float cs = l == 0 ? 9. : 4.;
+vec2 c = floor(cp/cs + float(l)*17.);
+float r = hs(c);
+if (r > (l == 0 ? .78 : .74 - band*.12)) {
+vec2 o = vec2(hs(c+1.7), hs(c+9.2));
+vec2 dd = cp - (c - float(l)*17. + .2 + .6*o)*cs;
+float b = l == 0 ? pow(hs(c+4.4), 7.)*2.2 + .05 : pow(hs(c+4.4), 3.)*.3;
+float tw = 1. + .3*sin(uT*(1.5 + 3.*r) + r*40.)*(1.-uSt);
+col += mix(vec3(1.,.86,.72), vec3(.72,.82,1.), hs(c+2.2))*b*tw*exp(-dot(dd, dd)*(l == 0 ? 1.2 : 2.4))*smoothstep(.0, .06, uH-y)*smoothstep(.02, .15, md)*(1. - cdS);
+}
+}
+float MR = .021;
+vec2 mq = vec2((x - uMS.x)*A, y - uMS.y); float mS = length(mq); vec2 mu = mq/MR; float mr2 = dot(mu, mu);
+float disc = 1. - smoothstep(1. - 1.2*pv/MR, 1. + 1.2*pv/MR, sqrt(mr2));
+if (disc > 0.) {
+float nz = sqrt(max(0., 1. - mr2)); vec2 tc = mu*(1. + .35*(1. - nz)) + vec2(.3, -.1);
+float mar = smoothstep(.42, .62, fbm(tc*1.45 + vec2(4., 1.))*.72 + fbm(tc*3.3 - 2.)*.38);
+float bright = 1. - .4*mar - .1*fbm(tc*9.) - .05*fbm(tc*22.);
+for (int l = 0; l < 2; l++) {
+float cs = l == 0 ? 2.6 : 6.;
+vec2 cc = floor(tc*cs), fq = fract(tc*cs); float hr = hs(cc + float(l)*13.);
+if (hr > .55) { vec2 o = vec2(hs(cc + 3.1), hs(cc + 8.7))*.5 + .25; float rr = .12 + .2*hs(cc + 5.); float dq = length(fq - o)/rr;
+bright += (exp(-pow((dq - 1.)*5., 2.))*.16 - .07*(1. - smoothstep(.6, 1., dq)))*(1. - .5*mar); }
+}
+vec2 ty = mu - vec2(-.18, -.58); float tyd = length(ty);
+bright += (pow(vn(vec2(atan(ty.y, ty.x)*7.6, 1.)), 5.)*exp(-tyd*2.2)*.4 + exp(-tyd*tyd*900.)*.5)*(1. - .4*mar);
+vec3 mc = mix(vec3(1.95,1.88,1.74), vec3(1.55,1.58,1.62), mar)*bright*(.86 + .14*pow(nz, .35));
+col = mix(col, mix(mc, col + vec3(.5,.55,.65)*.6, cdS*.75), disc);
+}
+col += vec3(.45,.53,.7)*(exp(-mS*34.)*.16 + exp(-mS*7.)*.04)*(1. + cdS*1.5);
+col += vec3(.2,.26,.42)*exp(-pow((mS - MR*3.4)/(MR*.9), 2.))*.05 + vec3(.34,.25,.2)*exp(-pow((mS - MR*4.6)/(MR*.9), 2.))*.025;
+float hl = x < .5 ? .016*smoothstep(.5, .04, x)*(.55 + .6*fbm(vec2(x*7., 2.3))) + .004*smoothstep(.3, .0, x) : 0.;
+col = mix(col, vec3(.004,.006,.011) + col*.1, smoothstep(hl + pv, hl - pv, uH - y));
+for (int i = 0; i < 7; i++) {
+float lx = .03 + .3*hs(vec2(float(i), 4.)), lh = .016*smoothstep(.5, .04, lx)*(.55 + .6*fbm(vec2(lx*7., 2.3))) + .004*smoothstep(.3, .0, lx);
+vec2 lq = vec2((x - lx)*A, (uH - y) - lh*(.25 + .5*hs(vec2(float(i), 9.))))/pv;
+float fl = .75 + .25*sin(uT*(2. + 3.*hs(vec2(float(i), 2.))) + float(i)*7.);
+col += vec3(1.,.62,.3)*exp(-dot(lq, lq)*.25)*(.6 + .8*hs(vec2(float(i), 6.)))*fl*1.1 + vec3(1.,.55,.25)*exp(-dot(lq, lq)*.012)*.02;
+}
+col += vec3(.04,.062,.1)*exp(-(uH - y)*48.)*.7;
+vec4 bb = texture2D(uS2, vec2(x, .003));
+em += (bb.g*bb.g*2.)*.3*exp(-(uH - y)*30.);
+} else {
+float d0 = max(y - uH, 1e-4), v = d0/(1. - uH), K = uF*(1. - uH);
+vec3 rd = normalize(vec3((x-.5)*A*uF, -d0*uF, 1.));
+vec4 c0 = texture2D(uS3, vec2(x, 1./6.)), c1 = texture2D(uS3, vec2(x, .5)), c2 = texture2D(uS3, vec2(x, 5./6.));
+float sh = dot(c0.rg, vec2(65280., 255.))/65535., cr = dot(c0.ba, vec2(65280., 255.))/65535.*1.2 - .1;
+float sw = c1.r, bk = c1.g, rest = c1.a;
+float zc = 1./(K*max(cr, .004)), Y0 = cr > .006 ? (.2*sw + .07*bk)*smoothstep(.006, .05, cr) : 0.;
+float wb = 1. + .8*sw, wf = mix(.38, .17, clamp(bk*1.6, 0., 1.));
+if (Y0 > .003) {
+float vN = 1./(K*max(zc - 2.6*wf, .4)), vF = 1./(K*(zc + 2.6*wb));
+if (v < vN && v > vF*(1. - Y0)) {
+float a = vN, b = vN, lo = max(v, vF); bool hit = false;
+for (int i = 1; i <= 14; i++) { b = mix(vN, lo, float(i)/14.); if (wY(1./(K*b), zc, Y0, wf, wb) >= 1. - v/b) { hit = true; break; } a = b; }
+if (hit) { for (int i = 0; i < 6; i++) { float m = .5*(a + b); if (wY(1./(K*m), zc, Y0, wf, wb) >= 1. - v/m) b = m; else a = m; } v = b; }
+}
+}
+float chit = -1.; vec3 cp3 = vec3(0.);
+if (uCn > .5) {
+vec3 ro = vec3(0., 1., 0.), ir = 1./rd;
+vec3 t0 = (vec3(uCB.x, 0., uCB.z) - ro)*ir, t1 = (vec3(uCB.y, uCY, uCB.w) - ro)*ir;
+vec3 tn = min(t0, t1), tx = max(t0, t1); float ta = max(max(tn.x, tn.y), tn.z), tb = min(min(tx.x, tx.y), tx.z);
+if (tb > max(ta, 0.)) { float t = max(ta, 0.);
+for (int i = 0; i < 64; i++) { vec3 pp = ro + rd*t; float dd = castle(pp); if (dd < .0004*t) { if (pp.y > .0015) { chit = t; cp3 = pp; } break; } t += dd*.8; if (t > tb) break; }
+}
+}
+float z = 1./(K*v), dz = z - zc, ww = dz > 0. ? wb : wf, wy = Y0*exp(-dz*dz/(ww*ww));
+float wsl = clamp(-2.*dz/(ww*ww)*wy, -3., 5.);
+float face = dz < 0. ? exp(-dz*dz/(wf*wf*1.6))*step(.003, Y0) : 0., top = wy/max(Y0, 1e-3);
+vec2 px2 = vec2(x, v);
+vec2 wp = vec2((x-.5)*A*uF*z, z);
+vec4 a0 = texture2D(uS0, px2), a1 = texture2D(uS1, px2), bl = texture2D(uS2, px2);
+vec2 gd = vec2(1.6/uG2.x, 1.6/uG2.y);
+float wet = (a1.g*2. + texture2D(uS1, vec2(x + gd.x, v + gd.y)).g + texture2D(uS1, vec2(x - gd.x, v - gd.y)).g + texture2D(uS1, vec2(x - gd.x, v + gd.y*1.5)).g + texture2D(uS1, vec2(x + gd.x, v - gd.y*1.5)).g)/6.;
+float L = a0.b*a0.b*3., fo = a0.a, ik = a1.r*a1.r*1.5, sk = a1.b, wl = a1.a*a1.a*2.;
+float bS = bl.r*bl.r*2., bW = bl.g*bl.g*2.;
+float pz = 1./(uF*d0*d0*uR.y);
+float aw = 1.3/(uR.y*(1. - uH));
+sh += (vn(vec2(wp.x*4., uT*.25)) - .5)*.01*v + (vn(vec2(wp.x*17., 3.1)) - .5)*.005*v;
+float dep = sh - v;
+float wtr = smoothstep(-aw, aw, dep);
+float deep = smoothstep(0., .05, dep)*smoothstep(-.03, .05, rest - v);
+float lod = 1. - smoothstep(.012, .045, pz);
+vec2 fq = wp*vec2(5.2, 8.) + vec2(0., -uT*.28);
+vec2 wq = vec2(fbm(wp*2.2 + vec2(uT*.06, 0.)), fbm(wp*2.2 + vec2(4.2, uT*.05)));
+fq += (wq - .5)*3.4 + (vec2(vn(fq*1.9 + 7.), vn(fq*1.9 + 2.)) - .5)*.7;
+float fth = mix(.03, .26, smoothstep(.38, .8, fbm(wp*vec2(1.2, 2.) + vec2(9., uT*.1))));
+float e1 = vor(fq), e2 = vor(fq*2.7 + 3.1);
+float brk = smoothstep(.22, .55, vn(fq*1.6 + 2.)), pch = smoothstep(.28, .66, fbm(wp*vec2(1.4, 2.4) + vec2(0., uT*.12)));
+float lace = mix(.42, ((1. - smoothstep(fth*.35, fth, e1))*(.35 + .65*brk) + (1. - smoothstep(0., .08, e2))*.4*brk)*(.2 + .95*pch), lod);
+vec2 fq2 = wp*vec2(4.5, 5.5);
+float r1 = 1. - abs(2.*(.62*vn(fq2 + vec2(0., uT*.35)) + .38*vn(mat2(.8,.6,-.6,.8)*fq2*2.3 + 5.)) - 1.);
+vec2 s = (a0.rg*255. - 128.)/110.;
+float ls = length(s), rl = smoothstep(.045, .1, ls)*(1. - smoothstep(.16, .34, ls));
+vec2 g = wv(wp, vec2(.24,-.97), 1.3, .9, .065, pz) + wv(wp, vec2(-.42,-.91), 2.9, 1.4, .032, pz) + wv(wp, vec2(.05,-1.), .7, .62, .08, pz)
++ wv(wp, vec2(.8,-.6), 7., 2.3, .011, pz) + wv(wp, vec2(-.6,-.8), 16., 3.5, .005, pz) + wv(wp, vec2(.1,-1.), 37., 5.4, .0022, pz);
+vec2 q1 = wp*vec2(24., 30.) + vec2(uT*.35, -uT*.8), q2 = mat2(.8,.6,-.6,.8)*wp*vec2(58., 66.) + vec2(-uT*.6, -uT*1.2);
+float cf1 = smoothstep(3., 9., .26/pz), cf2 = smoothstep(3., 9., .1/pz);
+g += vec2(vn(q1 + vec2(.06, 0.)) - vn(q1 - vec2(.06, 0.)), vn(q1 + vec2(0., .06)) - vn(q1 - vec2(0., .06)))*.7*cf1
++ vec2(vn(q2 + vec2(.06, 0.)) - vn(q2 - vec2(.06, 0.)), vn(q2 + vec2(0., .06)) - vn(q2 - vec2(0., .06)))*.45*cf2;
+vec2 rsl = vec2(0.); float rem = 0.;
+for (int k = 0; k < 8; k++) {
+vec4 q = uRg[k];
+if (q.w > 0.) {
+vec2 rr = wp - q.xy; float dl = length(rr); vec2 nn = rr/max(dl, 1e-4);
+float fp = abs(nn.y)*pz + abs(nn.x)*A*uF*z/uR.x, th = max(fp, min(.004 + q.z*.03, q.z*.3)), vis = smoothstep(2., 6., q.z/fp);
+float rp = dl - q.z, env = exp(-rp*rp/(th*th*5.));
+rsl += nn*q.w*env*sin(rp/th*2.2)*.55*vis;
+rem += q.w*vis*(exp(-rp*rp/(th*th))*(.55 + .9*lace) + (q.z > .08 ? .3*exp(-pow((dl - q.z*.7)/th, 2.)) : 0.));
+}
+}
+float wk = texture2D(uS5, px2).a;
+vec2 wkg = vec2(texture2D(uS5, px2 + vec2(uWI.x, 0.)).a - texture2D(uS5, px2 - vec2(uWI.x, 0.)).a, texture2D(uS5, px2 + vec2(0., uWI.y)).a - texture2D(uS5, px2 - vec2(0., uWI.y)).a);
+float wph = wk*40. + uT*4.2 + (fbm(wp*vec2(5., 8.) + vec2(uT*.15, 0.)) - .5)*7., wam = smoothstep(.01, .14, wk)*(1. - smoothstep(.6, 1., wk)*.5);
+float wbr = smoothstep(.3, .62, vn(wp*vec2(11., 17.) + vec2(uT*.35, wk*6.)));
+float wln = (pow(max(cos(wph), 0.), 22.) + .45*pow(max(cos(wph*1.9 + 1.3), 0.), 30.))*wam*wbr*smoothstep(.001, .012, length(wkg));
+vec2 st = s + g*(.25 + .75*deep) + rsl*wtr + vec2(wkg.x, -wkg.y)/(length(wkg) + .03)*min(length(wkg)*6., 1.)*sin(wph)*wam*.09*wtr;
+st.y += wsl;
+vec3 n = normalize(vec3(-st.x, 1., -st.y));
+vec3 rf = reflect(rd, n); rf.y = abs(rf.y);
+float fr = .02 + .98*pow(1. - clamp(dot(-rd, n), 0., 1.), 5.);
+float mm = max(dot(rf, uM), 0.);
+float tl = uM.y/length(uM.xz);
+float msh = dz < 0. ? 1. - smoothstep(-.012, .012, Y0 - wy + dz*tl) : 1.;
+vec3 refl = sky(rf) + vec3(1.,.97,.9)*(pow(mm, 1600.)*7. + pow(mm, 220.)*.32)*msh;
+float thin = 1. - deep;
+vec2 sw2 = wp + (st + s*1.6)*max(dep, 0.)*.6;
+float m1 = fbm(sw2*vec2(1.3, 2.4));
+float rpf = smoothstep(3., 8., 6.283/(11.*pz));
+float rph = sw2.y*11. + sw2.x*1.6 + m1*6.;
+float m2 = vn(sw2*vec2(7., 11.));
+vec3 alb = vec3(.52,.46,.38)*(.74 + .45*m1)*(1. + .24*sin(rph)*rpf)*(.9 + .2*m2);
+alb *= 1. + (hs(floor(cp)) - .5)*.3*smoothstep(.15, .75, v) + (hs(floor(cp*.5) + 5.) - .5)*.12*smoothstep(.1, .5, v);
+vec3 ns = normalize(vec3((m2 - .5)*.1*rpf, 1., -cos(rph)*(.22 + .14*m2)*rpf));
+float ia = texture2D(uS4, px2).a;
+float iax = texture2D(uS4, px2 + vec2(uI.x*1.5, 0.)).a - texture2D(uS4, px2 - vec2(uI.x*1.5, 0.)).a;
+float iay = texture2D(uS4, px2 + vec2(0., uI.y*1.5)).a - texture2D(uS4, px2 - vec2(0., uI.y*1.5)).a;
+vec2 gs = clamp(vec2(-.006*iax/(3.*uI.x*A*uF*z), .006*iay/(3.*uI.y)*(v/z)), -1.3, 1.3);
+ns = normalize(ns + vec3(-gs.x, 0., -gs.y));
+alb *= 1. - .3*ia;
+float wt = max(wet*(.7 + .3*smoothstep(.3, .7, m1)), wtr);
+vec2 sc = floor(cp/3.);
+float shl = step(.996, hs(sc + 41.))*smoothstep(1.3, .2, length(cp - (sc + .5)*3.))*smoothstep(.55, .9, v);
+alb += shl*vec3(.5,.48,.44);
+float hw = dot(c2.rg, vec2(65280., 255.))/65535. + (vn(vec2(wp.x*6., 2.)) - .5)*.008*v + (vn(vec2(wp.x*31., 5.)) - .5)*.003*v;
+float dd = v - hw, bw = .0025 + .004*v;
+wet = max(wet, smoothstep(bw, -bw*3., dd)*.6);
+alb *= 1. - .38*exp(-pow((dd + bw*1.5)/(bw*2.2), 2.));
+alb *= 1. + (step(.985, hs(floor(cp) + 9.)) *.5 - .04)*(1. - wet)*smoothstep(.4, .8, v);
+vec3 sand = alb*(vec3(.13,.15,.21) + vec3(.62,.62,.66)*max(dot(ns, uM), 0.))*mix(1., .55, wt);
+vec3 rs = reflect(rd, normalize(ns + vec3(st.x, 0., st.y)*.35*wtr));
+float frs = .04 + .96*pow(1. - clamp(dot(-rd, ns), 0., 1.), 5.);
+float ms = max(dot(rs, uM), 0.);
+sand += wt*(sky(rs)*frs*.9 + vec3(.9,.93,1.)*(pow(ms, 40.)*.14 + pow(ms, 400.)*.4)*(.6 + .4*m1));
+float film = smoothstep(c2.a + .004, c2.a - .016, v)*(1. - wtr)*smoothstep(.2, .45, v);
+vec3 nf = normalize(vec3(st.x*.12 + (m2 - .5)*.035 + gs.x*.5, 1., st.y*.12 + (m1 - .5)*.05 + gs.y*.5));
+vec3 rm = reflect(rd, nf); float mf = max(dot(rm, uM), 0.);
+float frf = .02 + .98*pow(1. - clamp(dot(-rd, nf), 0., 1.), 5.);
+sand = mix(sand, sand*.55 + sky(rm)*frf*1.5 + vec3(1.,.97,.9)*(pow(mf, 3000.)*7. + pow(mf, 280.)*.45 + pow(mf, 45.)*.05), film*.92);
+vec3 body = mix(vec3(.002,.008,.015), sand*vec3(.78,.92,1.05)*(1. - .3*smoothstep(0., .12, dep)), thin*thin);
+float lit = face*smoothstep(.4, .95, top);
+body += vec3(.012,.05,.058)*lit*(sw + bk)*1.3;
+body *= 1. - .45*face*(1. - smoothstep(.15, .7, top));
+col = mix(sand, body*(1. - fr) + refl*fr, wtr);
+float below = v - sh;
+if (below > 0.) {
+vec4 rb = texture2D(uS2, vec2(x + st.x*.01, max(sh - below*.8, 0.)));
+em += (rb.r*rb.r*.9 + rb.g*rb.g*.6)*(wet*wet + film*.8)*exp(-below*4.5)*smoothstep(0., .12, sh - below*.8);
+}
+float edge = exp(-pow(dep/(.003 + .007*v), 2.));
+float Lc = L/(1. + .35*L);
+em += Lc*(.26 + .55*lace*lace + 1.1*lace*lace*min(fo*2., 1.))*mix(.55, 1., wtr) + fo*lace*lace*.7*wtr;
+em += edge*(.2 + lace*1.3)*(L*.55 + uSt*.4);
+em += face*(bk*.45 + Lc*.5)*(.3 + lace)*wtr;
+float lw = .004 + .012*max(cr, 0.);
+float lip = exp(-pow((v - cr + lw*.3)/lw, 2.))*bk;
+em += lip*(.35 + 1.3*pow(r1, 2.))*3.;
+float ig = smoothstep(.03, .45, ik), wall = clamp(length(vec2(iax, iay))*2.2, 0., 1.);
+vec2 gq = wp*95.;
+float gr = pow(vn(gq), 6.)*3.*(.55 + .45*sin(uT*3. + hs(floor(gq))*40.)) + pow(vn(mat2(.8,.6,-.6,.8)*wp*170. + 3.), 8.)*3.;
+em += ig*(ia*(.06 + gr*.45) + wall*(.55 + gr*1.7))*(1. + wtr*1.3) + ik*.1;
+float stk = (pow(vn(vec2(wp.x*34., wp.y*2.4)), 2.5)*1.6 + pow(vn(vec2(wp.x*90., wp.y*4.)), 4.)*1.4)*smoothstep(.2, .7, vn(vec2(wp.x*11., wp.y*7.) + 3.)) + lace*.5;
+em += wl*(.15 + stk*1.1);
+vec2 bc = floor(cp/2.6); float bq = hs(bc + 7.);
+float bub = step(.62, bq)*smoothstep(.5 + bq, .1, length(cp - (bc + .25 + .5*vec2(hs(bc + 1.), hs(bc + 2.)))*2.6))*exp(-pow((dd + bw*.6 + (hs(bc + 4.) - .5)*bw*2.)/(bw*1.3), 2.))*c2.b*(1. - wtr);
+col += vec3(.5,.56,.62)*bub*.32; em += bub*.06;
+em += rem*wtr*1.4 + rl*(.3 + .8*lace + Lc*.5)*wtr + wln*(.75 + .4*lace + Lc*.5)*wtr*1.5;
+col += vec3(.55,.75,.8)*(rl*.05 + wln*.07)*wtr;
+em += bS*.26 + bW*.2;
+vec2 tp = (vec2(x, y) - uP.xy)*vec2(A, 1.);
+em += uP.z*(exp(-dot(tp, tp)*12000.)*1.3 + exp(-dot(tp, tp)*1100.)*.16);
+float dens = clamp(L*.03 + sk*.16 + ig*ia*.1 + edge*(L*.1 + uSt*.1), 0., .25);
+sp = spark(cp, dens, uT, 5.) + spark(cp + 37., dens*.6, uT*1.25 + 3., 3.2);
+col += vec3(.5,.56,.62)*(fo*.16*lace + edge*.045*(.3 + lace))*(.25 + wtr);
+col += alb*CY*(bS + bW)*.35*(1. - wtr);
+if (uCn > .5) {
+vec3 lm = normalize(uM);
+if (chit < 0.) {
+// the castle's long moon shadow across the sand and the shallows
+vec3 gp = vec3(wp.x, 0., z); float ex2 = uCY/max(lm.y, .05);
+if (gp.z > uCB.z - ex2*lm.z - .1 && gp.z < uCB.w + .05 && gp.x > uCB.x - ex2*abs(lm.x) - .3 && gp.x < uCB.y + ex2*abs(lm.x) + .3) {
+float shd = cshadow(gp + vec3(0., .002, 0.), lm, ex2*1.2), ao = smoothstep(0., .012, castle(gp));
+col *= mix(.38, 1., shd)*(.7 + .3*ao); em *= .75 + .25*ao;
+}
+} else {
+vec3 nc = cnorm(cp3, .0009*chit), hp = cp3;
+float hv = 1./(K*hp.z); vec2 bx = vec2(.5 + hp.x/(A*uF*hp.z), hv);
+float bL = texture2D(uS0, bx).b; bL *= bL*3.; float bw = texture2D(uS1, bx).g, bsp = texture2D(uS1, bx).b;
+vec3 gq = hp*vec3(420., 420., 420.);
+float gn = hs(floor(gq.xz) + floor(gq.y)*17.), gm = fbm(hp.xz*38. + hp.y*30.);
+float wetc = max(.45, smoothstep(.05, 0., hp.y)*bw);
+vec3 ca = vec3(.5,.44,.36)*(.78 + .3*gm)*(.9 + .2*gn)*mix(1., .62, wetc);
+float sdw = cshadow(hp + nc*.003, lm, 2.5), dif = max(dot(nc, lm), 0.)*sdw;
+float fre = pow(1. - max(dot(nc, -rd), 0.), 4.);
+vec3 rr = reflect(rd, nc); float sp2 = pow(max(dot(rr, lm), 0.), 70.)*sdw;
+float rim2 = pow(1. - max(dot(nc, -rd), 0.), 2.5)*max(dot(nc, lm) + .35, 0.);
+col = ca*(vec3(.2,.23,.32)*(.5 + .5*nc.y) + vec3(.75,.75,.8)*dif + vec3(.35,.4,.5)*rim2*sdw) + sky(rr)*fre*.3*wetc + vec3(1.,.96,.88)*sp2*.4*wetc;
+col += ca*vec3(.03,.05,.07)*(1. - hp.y*4.);
+col *= .75 + .25*clamp(castle(hp + nc*.02)/.02, 0., 1.);
+float shB = dot(texture2D(uS3, vec2(bx.x, 1./6.)).rg, vec2(65280., 255.))/65535., wB = smoothstep(-.004, .006, shB - hv);
+float wline = wB*(1. - smoothstep(.006 + .008*min(bL, 1.), .022, hp.y + .004*(vn(hp.xz*40. + uT*.8) - .5)));
+col = mix(col, vec3(.008,.025,.04) + sky(rr)*.15, wline*.8);
+float base = exp(-hp.y/.02);
+em = (bL*.9 + bsp*.5)*base*(.6 + .6*gm) + bL*.08 + wline*(.25 + bL*.7);
+sp = step(.994, hs(floor(gq.xz*2.2) + floor(gq.y*2.2)*7.31 + 3.))*(.4 + .6*sin(uT*4. + gn*30.))*.5*dif;
+}
+}
+}
+col += (CY*em + vec3(.6,.93,1.)*em*em*.22 + vec3(.45,.85,1.)*sp)*uG;
+col = 1. - exp(-col*1.3);
+vec2 vg = (vq - .5)*vec2(1., .9);
+col *= 1. - .38*pow(dot(vg, vg)*2.1, 1.5);
+col += (hs(px + .5) - .5)*.014;
+gl_FragColor = vec4(col, 1.);
+}`;
+
+    const TPL = `<style>
+      :host { display: block; position: relative; overflow: hidden; height: 560px; background: linear-gradient(180deg, #03060d 0%, #0a1426 33%, #02070d 33%, #041019 52%, #17150f 60%, #0c0b09 100%);
+        color: #f2efe8; touch-action: none; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; outline: none; cursor: crosshair; --glow: 0; isolation: isolate; }
+      canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+      .fx { mix-blend-mode: screen; pointer-events: none; }
+      .head { position: absolute; left: 0; right: 0; top: clamp(26px, 6.5%, 80px); padding: 0 6%; text-align: center; pointer-events: none;
+        text-shadow: 0 1px 1px rgba(0,0,0,.35), 0 0 calc(.2em + var(--glow) * .5em) rgba(70, 190, 255, calc(var(--glow) * .45)); }
+      ::slotted(h1), ::slotted(h2), .fb { color: transparent; text-shadow: none; -webkit-background-clip: text; background-clip: text;
+        background-image: linear-gradient(180deg, #f6f2ea 38%, color-mix(in oklab, #f6f2ea, #62d4ff calc(var(--glow) * 80%)) 100%);
+        filter: drop-shadow(0 0 calc(.06em + var(--glow) * .28em) rgba(50, 180, 255, calc(.05 + var(--glow) * .5))); }
+      .fb { display: block; font: 400 clamp(44px, 8.4vw, 120px)/.95 'Instrument Serif', Georgia, serif; }
+      .ring { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: inset 0 0 0 2px rgba(130, 220, 255, .9); opacity: 0; }
+      :host(:focus-visible) .ring { opacity: 1; }
+      .live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    </style><canvas aria-hidden="true"></canvas><canvas class="fx" aria-hidden="true"></canvas><div class="head" part="headline"><slot><span class="fb">Make waves</span></slot></div><div class="ring"></div><div class="live" role="status" aria-live="polite"></div>`;
+
+    class GlowTide extends HTMLElement {
+      static get observedAttributes() { return ['intensity', 'tide', 'tool']; }
+      constructor() {
+        super();
+        const r = this.attachShadow({ mode: 'open' }); r.innerHTML = TPL;
+        this._cv = r.querySelector('canvas'); this._live = r.querySelector('.live'); this._ringEl = r.querySelector('.ring');
+        this._fx = r.querySelector('.fx'); this._fxc = this._fx.getContext('2d'); this._P = []; this._cs = []; this._st = []; this._csOn = 0; this._tip = { x: 0, y: 0, s: 0 }; this._film = false; this._ft = 0;
+        this._waves = []; this._t = 0; this._ts = 0; this._next = 0; this._acc = 0; this._last = 0; this._raf = 0; this._frameN = 0;
+        this._vis = true; this._W = 0; this._H = 0; this._dpr = 1; this._q = 1; this._slow = 0; this._fc = 0;
+        this._glow = 0; this._glowSet = -1; this._energy = 1; this._down = null; this._pt = null; this._pp = null; this._hoverAt = 0;
+        this._ks = null; this._q2 = []; this._rings = []; this._washed = 0; this._inkPk = 0; this._inkV = 0; this._msgAt = {};
+        this._tick = (ts) => this._frame(ts);
+      }
+      get intensity() { const v = parseFloat(this.getAttribute('intensity')); return isFinite(v) ? clamp(v, 0, 2) : 1; }
+      set intensity(v) { this.setAttribute('intensity', v); }
+      get tide() { const v = parseFloat(this.getAttribute('tide')); return isFinite(v) ? clamp(v, 3, 30) : 7; }
+      set tide(v) { this.setAttribute('tide', v); }
+      get tool() { const v = this.getAttribute('tool'); return v === 'castle' || v === 'stone' ? v : 'write'; }
+      set tool(v) { this.setAttribute('tool', v); }
+      get glow() { return this._glow; }
+      _now() { return this._film ? this._ft : performance.now(); }
+      attributeChangedCallback(n) { if (n === 'tide' && this._t) this._next = Math.min(this._next, this._t + this.tide); this._wake(); }
+
+      connectedCallback() {
+        if (!this.hasAttribute('tabindex')) this.tabIndex = 0;
+        if (!this.hasAttribute('role')) this.setAttribute('role', 'group');
+        if (!this.hasAttribute('aria-roledescription')) this.setAttribute('aria-roledescription', 'interactive beach');
+        if (!this.hasAttribute('aria-label')) this.setAttribute('aria-label', 'Bioluminescent beach at night. Drag on the sand to write with light, drag through the water to stir it. Space sends a wave, arrow keys stir the water.');
+        this.setAttribute('aria-keyshortcuts', 'Space Enter ArrowUp ArrowDown ArrowLeft ArrowRight');
+        const mq = this._mq = matchMedia('(prefers-reduced-motion: reduce)');
+        this._rm = mq.matches; this._onMq = () => { this._rm = mq.matches; this._wake(); }; mq.addEventListener && mq.addEventListener('change', this._onMq);
+        if (!this._gl && !this._ctx) this._initGL();
+        this._ro = new ResizeObserver(() => this._resize()); this._ro.observe(this);
+        this._io = new IntersectionObserver((es) => { this._vis = es[es.length - 1].isIntersecting; this._wake(); }); this._io.observe(this);
+        this._onVis = () => this._wake(); document.addEventListener('visibilitychange', this._onVis);
+        const inside = (e) => e.target === this || (e.target instanceof Node && this.contains(e.target));
+        const pos = (e) => (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]) || e;
+        this._L = [
+          [window, 'pointerdown', (e) => { if (inside(e) && !(e.button > 0)) this._press(e.clientX, e.clientY); }, true],
+          [this, 'touchstart', (e) => { if (e.touches.length === 1) this._press(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true }],
+          [window, 'pointermove', (e) => this._move(e.clientX, e.clientY, inside(e), e.pointerType), { passive: true }],
+          [window, 'touchmove', (e) => { if (this._down) { const p = pos(e); this._move(p.clientX, p.clientY, true, 'touch'); } }, { passive: true }],
+          [window, 'pointerup', (e) => this._release(e.clientX, e.clientY), true],
+          [window, 'pointercancel', (e) => this._release(e.clientX, e.clientY, true), true],
+          [window, 'touchend', (e) => { const p = pos(e); this._release(p.clientX, p.clientY); }, true],
+          [window, 'touchcancel', (e) => { const p = pos(e); this._release(p.clientX, p.clientY, true); }, true],
+          [this, 'pointerleave', () => { if (!this._down) this._pt = this._pp = null; }],
+          [this, 'keydown', (e) => this._key(e)],
+          [window, 'keydown', (e) => { if (e.key === 'Tab') this._ringEl.style.visibility = ''; }, true],
+        ];
+        this._L.forEach(([t, n, f, o]) => t.addEventListener(n, f, o));
+        this._resize();
+        if (!this._waves.length && !this._t && !this._rm) {
+          this._spawn(1, -1.5, true); this._spawn(.85, -5.6, true); this._next = 4.2;
+        }
+        this._wake();
+      }
+      disconnectedCallback() {
+        this._L && this._L.forEach(([t, n, f, o]) => t.removeEventListener(n, f, o));
+        this._ro && this._ro.disconnect(); this._io && this._io.disconnect();
+        document.removeEventListener('visibilitychange', this._onVis);
+        this._mq && this._mq.removeEventListener && this._mq.removeEventListener('change', this._onMq);
+        cancelAnimationFrame(this._raf); this._raf = 0;
+      }
+
+      /* ---------------- public API ---------------- */
+      wave(strength = 1) { const s = clamp(+strength || 1, .3, 1.4); this._spawn(s, null, false, this._cs.length ? this._reach(s) : 0); this._emit('wave', { strength: +clamp(+strength || 1, .3, 1.4).toFixed(2), auto: false }); this._say('A wave rolls in.'); this._wake(); }
+      stir(x = .5, y = .6) {
+        x = clamp(+x, 0, 1); y = clamp(+y, 0, 1);
+        this._q2.push({ k: 'stir', x: x * this._W, y: y * this._H }); this._emit('stir', { x, y, kind: 'api' }); this._wake();
+      }
+
+      /* ---------------- input ---------------- */
+      _local(cx, cy) { const r = this.getBoundingClientRect(); return { x: cx - r.left, y: cy - r.top }; }
+      _onWater(p) { const v = (p.y / this._H - H0) / (1 - H0); if (v < 0) return true; const i = clamp(Math.floor(p.x / this._W * this.NX), 0, this.NX - 1); return v < this.s0[i] + .025; }
+      _press(cx, cy) {
+        if (this._down || !this.NX) return;
+        const p = this._local(cx, cy), water = this._onWater(p), tool = this.tool;
+        if (tool === 'stone' && p.y > this._H * (H0 + .01)) { this._throw(p); this._ringEl.style.visibility = 'hidden'; try { this.focus({ preventScroll: true }); } catch (e) { /* ignore */ } this._wake(); return; }
+        const build = tool === 'castle' && !water;
+        this._down = { x: p.x, y: p.y, at: this._now(), mode: water ? 'stir' : build ? 'build' : 'write', moved: false, fired: false, pts: 1 };
+        if (build) { const g = this._ground(p); this._down.g = g; this._pt = { x: p.x, y: p.y }; this._pp = { x: p.x, y: p.y }; this._tower(g.X, g.Z); this._ringEl.style.visibility = 'hidden'; this._wake(); return; }
+        this._pt = { x: p.x, y: p.y }; this._pp = { x: p.x, y: p.y }; this._ringEl.style.visibility = 'hidden';
+        this._q2.push({ k: water ? 'touch' : 'dot', x: p.x, y: p.y });
+        if (water) { this._emit('stir', { x: +(p.x / this._W).toFixed(3), y: +(p.y / this._H).toFixed(3), kind: 'touch' }); this._say('The water moves under your hand.'); }
+        try { this.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
+        this._wake();
+      }
+      _move(cx, cy, over, type) {
+        const p = this._local(cx, cy);
+        if (this._down) {
+          const d = this._down; this._pt = p;
+          if (!d.moved && Math.hypot(p.x - d.x, p.y - d.y) > 7) {
+            d.moved = true;
+            if (d.mode === 'stir') this._emit('stir', { x: +(d.x / this._W).toFixed(3), y: +(d.y / this._H).toFixed(3), kind: 'drag' });
+            else if (d.mode === 'write') this._say('Writing with light.');
+          }
+          if (d.moved) d.pts++;
+          this._wake();
+        } else if (over && type !== 'touch') {
+          if (!this._pt) this._pp = p;
+          this._pt = p; this._hoverAt = this._now(); this._wake();
+        }
+      }
+      _release(cx, cy, cancel) {
+        const d = this._down; if (!d) return; this._down = null;
+        const p = this._local(cx, cy);
+        if (d.mode === 'stir') {
+          if (!cancel) this._q2.push({ k: 'lift', x: p.x, y: p.y, moved: d.moved });
+        } else if (d.mode === 'build') {
+          if (!cancel && d.moved) { const g = this._ground(p); if (Math.hypot(g.X - d.g.X, g.Z - d.g.Z) > .05) this._wallTo(d, g, true); this._tower(d.g.X, d.g.Z, .82); }
+          if (!cancel) { this._emit('build', { parts: this._cs.length }); if (!this._builtOnce) { this._builtOnce = true; this._say('A sand castle. The next wave will take it.'); } }
+        } else if (!cancel) {
+          this._emit('write', { points: d.pts }); this._armed = true;
+          if (!this._wroteOnce) { this._wroteOnce = true; this._say('Your light is on the sand. The next wave will wash it away.'); }
+        }
+        this._pt = this._pp = null; this._wake();
+      }
+      _key(e) {
+        if (e.key === ' ' || e.key === 'Spacebar' || e.key === 'Enter') { e.preventDefault(); this._ringEl.style.visibility = ''; if (!e.repeat) this.wave(1); return; }
+        const dir = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+        if (!dir) return;
+        e.preventDefault(); this._ringEl.style.visibility = '';
+        const cx = this._W * .5, cy = this._H * (H0 + (1 - H0) * .27), r = Math.min(this._W, this._H) * .09;
+        this._ks = { x0: cx - dir[0] * r, y0: cy - dir[1] * r * .45, x1: cx + dir[0] * r, y1: cy + dir[1] * r * .45, t: 0, px: null };
+        this._emit('stir', { x: .5, y: +(cy / this._H).toFixed(3), kind: 'key' });
+        if (!e.repeat) this._say('You stir the water.');
+        this._wake();
+      }
+      _emit(n, detail) { this.dispatchEvent(new CustomEvent(n, { detail, bubbles: true, composed: true })); }
+      _say(m) { const n = this._now(); if (n - (this._msgAt[m] || -1e9) < 1500) return; this._msgAt[m] = n; this._live.textContent = ''; setTimeout(() => { this._live.textContent = m; }, 30); }
+
+      /* ---------------- waves ---------------- */
+      _reach(s) { // how much farther up the sand a wave runs: to the writing, and to the front of any castle
+        let x = this._inkV > 0 ? Math.max(0, this._inkV + .07 - S0 - s * .3) : 0;
+        for (const c of this._cs) for (const [X, Z] of [[c.ax, c.az + c.r * .5], [c.bx, c.bz + c.r * .5]]) {
+          const q = this._proj(X, 0, Math.max(Z, .5)), i = clamp(Math.round(q.x / this._W * this.NX - .5), 0, this.NX - 1), v = (q.y / this._H - H0) / (1 - H0);
+          x = Math.max(x, v + .04 - this.s0[i] - s * .18);
+        }
+        return x;
+      }
+      _spawn(s, t0, auto, x = 0) {
+        const t = this._t, rm = this._rm;
+        this._waves.push({ t0: t0 == null ? t - 1.2 : t0, born: t0 == null ? t : -99, s: rm ? s * .7 : s, peel: .9 + Math.random() * .15, dir: 1, seed: Math.random() * 100, x });
+        if (!auto) this._next = Math.max(this._next, t + this.tide * .8);
+      }
+
+      /* ---------------- grid ---------------- */
+      _resize() {
+        const r = this.getBoundingClientRect(), W = Math.max(1, r.width), H = Math.max(1, r.height);
+        const dpr = Math.min(this._film ? 4 : 2, window.devicePixelRatio || 1) * this._q;   // a capture may draw at x4
+        const fm = this._film, k = Math.min(dpr, Math.sqrt((fm ? 9e6 : 4.4e6) / (W * H)));
+        this._dpr = k; this._W = W; this._H = H;
+        this._cv.width = this._fx.width = Math.round(W * k); this._cv.height = this._fx.height = Math.round(H * k);
+        const simH = H * (1 - H0), cell = Math.max(fm ? 3.6 : 4.4, Math.sqrt(W * simH / (fm ? 80000 : 36000)));
+        const NX = clamp(Math.round(W / cell), 48, fm ? 540 : 330), NY = clamp(Math.round(simH / cell), 40, fm ? 300 : 200);
+        if (!this.NX || Math.abs(NX - this.NX) > this.NX * .12 || Math.abs(NY - this.NY) > this.NY * .12) this._alloc(NX, NY);
+        this._geo();
+        if (this._gl) this._gl.viewport(0, 0, this._cv.width, this._cv.height);
+        this._draw();
+      }
+      _alloc(NX, NY) {
+        this.NX = NX; this.NY = NY; const N = NX * NY, f = () => new Float32Array(N), c = () => new Float32Array(NX);
+        Object.assign(this, { h: f(), hp: f(), L: f(), L2: f(), fo: f(), fo2: f(), ik: f(), wet: f(), spk: f(), mk: f(), R: f(), cov: new Uint8Array(N),
+          ex: new Float32Array(NY), ez: new Float32Array(NY), ax: new Float32Array(NY), az: new Float32Array(NY),
+          wl: f(), wl2: f(), s0: c(), sh: c(), hw: c(), fv: c(), bb: c(), sv: c(), cr: c(), sw: c(), bk: c(), ws: c(), bV: c(), bS: c(), bVp: c(), bvel: c() });
+        this.BX = Math.ceil(NX / 2); this.BY = Math.ceil(NY / 2); const B = this.BX * this.BY;
+        this.b0 = new Float32Array(B); this.b1 = new Float32Array(B); this.b2 = new Float32Array(B); this.bt = new Float32Array(B);
+        this.P0 = new Uint8Array(N * 4); this.P1 = new Uint8Array(N * 4); this.P2 = new Uint8Array(B * 4); this.P3 = new Uint8Array(NX * 12);
+        for (let k = 0; k < N; k++) this.R[k] = Math.random();
+        for (let i = 0; i < NX; i++) { const x = (i + .5) / NX; this.s0[i] = this.sh[i] = S0 + .018 * Math.sin(x * 6.6 + 1.1) + .03 * (n1(x * 5 + 3) - .5); this.hw[i] = this.s0[i] + .26 + .04 * n1(x * 4); this.fv[i] = this.s0[i]; this.bb[i] = .7; this.bV[i] = this.bVp[i] = -1; }
+        for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) { const v = (j + .5) / NY, s = this.s0[i]; this.wet[j * NX + i] = v < this.hw[i] ? .75 : 0; }
+        const ic = document.createElement('canvas'), ik = Math.min(this._film ? 4000 : 2000, Math.round(this._W * this._dpr)) / this._W;
+        this._iw = ic.width = Math.round(this._W * ik); this._ih = ic.height = Math.round(this._H * (1 - H0) * ik);
+        this._ic = ic.getContext('2d'); this._inkDirty = 1;
+        // the hand's wake: a soft mask of where the water was pushed, spreading and fading; the shader draws its contours as moving light
+        const wc = this._wc = document.createElement('canvas'), wt = this._wt = document.createElement('canvas');
+        wt.width = wc.width = Math.max(64, Math.round(this._W / 3)); wt.height = wc.height = Math.max(32, Math.round(this._H * (1 - H0) / 3));
+        this._wx = wc.getContext('2d'); this._wtx = wt.getContext('2d'); this._wakeOn = 0; this._wakeUp = 1;
+        if (!this._brush) { // a soft fingertip: the groove is deepest in the middle and rounds off at the walls
+          const b = this._brush = document.createElement('canvas'); b.width = b.height = 64; const x = b.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+          g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.42, 'rgba(255,255,255,.9)'); g.addColorStop(.75, 'rgba(255,255,255,.3)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64);
+        }
+        this._texDirty = true;
+      }
+      _geo() {
+        const { NX, NY } = this, A = this._W / this._H;
+        for (let j = 0; j < NY; j++) { const d = (j + .5) / NY * (1 - H0), z = 1 / (d * F); this.ex[j] = A * F * z / NX; this.ez[j] = (1 - H0) / (NY * F * d * d); }
+        const exB = this.ex[NY - 1], ezB = this.ez[NY - 1], cw = this._W / NX;
+        const c = exB * 230 / cw, q = (DT * c) ** 2 * (1 / exB ** 2 + 1 / ezB ** 2);
+        this.sub = Math.max(1, Math.ceil(Math.sqrt(q / .42))); const dts = DT / this.sub;
+        for (let j = 0; j < NY; j++) { this.ax[j] = (c * dts / this.ex[j]) ** 2; this.az[j] = (c * dts / this.ez[j]) ** 2; }
+        this.cw = cw; this._cW = c;
+        const mx = A < 1 ? .8 : .84, my = A < 1 ? .262 : .085, m = [(mx - .5) * A * F, (H0 - my) * F, 1], ml = Math.hypot(...m); this._moon = m.map((u) => u / ml); this._ms = [mx, my];
+      }
+      _gx(p) { return { x: p.x / this.cw - .5, y: ((p.y / this._H - H0) / (1 - H0)) * this.NY - .5 }; }
+      _stamp(arr, gx, gy, r, amt, mode) {
+        const { NX, NY } = this, R = Math.ceil(r * 2.6), i0 = Math.max(1, Math.floor(gx - R)), i1 = Math.min(NX - 2, Math.ceil(gx + R)), j0 = Math.max(1, Math.floor(gy - R)), j1 = Math.min(NY - 2, Math.ceil(gy + R)), q = 1 / (2 * r * r);
+        for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+          const g = Math.exp(-((i - gx) ** 2 + (j - gy) ** 2) * q); if (g < .01) continue; const k = j * NX + i;
+          if (mode === 1) arr[k] = Math.max(arr[k], amt * g); else if (mode === 2) arr[k] -= amt * g * this.ex[j]; else arr[k] += amt * g;
+        }
+      }
+      _water(gx, gy) { const i = clamp(Math.round(gx), 0, this.NX - 1); return gy < this.sh[i] * this.NY - .5; }
+      _stirSeg(a, b, gain) {
+        const A = this._gx(a), B = this._gx(b), len = Math.hypot(B.x - A.x, B.y - A.y); if (len < .05) return;
+        const n = Math.max(1, Math.ceil(len / .5)), rm = this._rm ? .5 : 1;
+        for (let s = 1; s <= n; s++) {
+          const gx = A.x + (B.x - A.x) * s / n, gy = A.y + (B.y - A.y) * s / n; if (gy < 0 || !this._water(gx, gy)) continue;
+          const r = (3 + 8 * gy / this.NY) / this.cw, q = Math.random(), jx = (Math.random() - .5) * r, jy = (Math.random() - .5) * r * .6;
+          if (s % 2 === 0 || n < 3) this._wakeDab(gx, gy, gain >= 1 ? 26 : 16, gain >= 1 ? .3 : .06);
+          this._stamp(this.h, gx, gy, r * (gain >= 1 ? .85 : 1), (gain >= 1 ? .011 : .009) * gain * rm, 2); this._stamp(this.L, gx + jx, gy + jy, r * (.4 + q * .5), (.06 + .2 * q * q) * Math.min(gain, 1) * rm, 1);
+        }
+      }
+      _dab(gx, gy, rp, amt) {
+        const c = this._ic, j = clamp(gy | 0, 0, this.NY - 1), v = (gy + .5) / this.NY, sc = this._iw / this._W, k = (rp || 4) * clamp(this._H / 250, .8, 1.25) * (.75 + .4 * v) * sc * 1.05;
+        const q = clamp(this.ex[j] * this._H * (1 - H0) / this.NY / (this.ez[j] * this.cw), .42, 1);
+        c.globalAlpha = .2; c.drawImage(this._brush, (gx + .5) / this.NX * this._iw - k, v * this._ih - k * q, k * 2, k * 2 * q); c.globalAlpha = 1; this._inkDirty = 1;
+        this._stamp(this.ik, gx, gy, 7 / this.cw, amt || 1.15, 1);
+      }
+      _wakeDab(gx, gy, rpx, a) {
+        const c = this._wx, w = this._wc.width, h = this._wc.height, v = (gy + .5) / this.NY, k = rpx * (.45 + .9 * v) * (w / this._W);
+        c.globalCompositeOperation = 'source-over'; c.globalAlpha = a; c.drawImage(this._brush, (gx + .5) / this.NX * w - k, v * h - k * .55, k * 2, k * 1.1); c.globalAlpha = 1;
+        this._wakeOn = 300; this._wakeUp = 1;
+      }
+      _wake2() {
+        if (!this._wakeOn) return; this._wakeOn--; this._wakeUp = 1; if (this._frameN % 2) return;
+        const c = this._wx, t = this._wtx, w = this._wc.width, h = this._wc.height;
+        t.clearRect(0, 0, w, h); t.drawImage(this._wc, 0, 0); c.clearRect(0, 0, w, h);
+        c.globalCompositeOperation = 'lighter'; c.globalAlpha = .25; c.drawImage(this._wt, -1, 0); c.drawImage(this._wt, 1, 0); c.drawImage(this._wt, 0, -1); c.drawImage(this._wt, 0, 1);
+        c.globalAlpha = 1; c.globalCompositeOperation = 'destination-out'; c.fillStyle = 'rgba(0,0,0,.022)'; c.fillRect(0, 0, w, h); c.globalCompositeOperation = 'source-over';
+        if (!this._wakeOn) c.clearRect(0, 0, w, h);
+      }
+      _inkSeg(a, b) {
+        const A = this._gx(a), B = this._gx(b), len = Math.hypot(B.x - A.x, B.y - A.y);
+        const n = Math.max(1, Math.ceil(len * this.cw / 1.2)), r = 4.6 / this.cw, spd = len * this.cw / (this._H / 800), amt = .85 + .55 * clamp((spd - 2) / 9, 0, 1);
+        if (Math.random() < .12 + spd * .03) this._mote(b.x, b.y, .5 + Math.random() * .5);
+        for (let s = 1; s <= n; s++) {
+          const gx = A.x + (B.x - A.x) * s / n, gy = A.y + (B.y - A.y) * s / n; if (gy < 0) continue;
+          this._dab(gx, gy, 0, amt); if (s % 3 === 0) this._stamp(this.L, gx, gy, r * 1.6, .1, 0);
+          if (this._water(gx, gy)) this._stamp(this.h, gx, gy, r * 2, .03, 2);
+        }
+      }
+      _input() {
+        for (const e of this._q2) {
+          const G = this._gx(e), r = (.3 + .7 * clamp((G.y + .5) / this.NY, 0, 1)) / this.cw;
+          if (G.y < 0) continue;
+          if (e.k === 'dot') { this._dab(G.x, G.y, 4.6); this._stamp(this.L, G.x, G.y, 9 * r, .9, 0); }
+          else if (e.k === 'touch') { this._stamp(this.L, G.x, G.y, 3.5 * r, .22, 0); this._stamp(this.h, G.x, G.y, 5 * r, .07, 2); this._wakeDab(G.x, G.y, 30, .8); }
+          else if (e.k === 'splash') { this._stamp(this.h, G.x, G.y, 7 * r, this._rm ? .3 : .6, 2); this._stamp(this.L, G.x, G.y, 3.5 * r, .9, 0); this._ring(G, 1); this._ring(G, .55, -.3); this._ring(G, .3, -.6); this._stamp(this.fo, G.x, G.y, 10 * r, .5, 0); this._splash(e.x, e.y); }
+          else if (e.k === 'lift') { this._stamp(this.h, G.x, G.y, 4 * r, -.12, 2); this._stamp(this.L, G.x, G.y, 3 * r, .12, 0); this._wakeDab(G.x, G.y, e.moved ? 22 : 36, e.moved ? .35 : .7); }
+          else if (e.k === 'stir') {
+            if (this._water(G.x, G.y)) { this._stamp(this.h, G.x, G.y, 11 * r, .8, 2); this._stamp(this.L, G.x, G.y, 5 * r, .6, 0); this._ring(G, .8); }
+            else { this._dab(G.x, G.y, 4.5); this._stamp(this.L, G.x, G.y, 9 * r, .8, 0); }
+          }
+        }
+        this._q2.length = 0;
+        for (const g of this._rings) g.t += DT;
+        this._rings = this._rings.filter((g) => g.t < 2.2).slice(-8);
+        if (this._ks) {
+          const k = this._ks; k.t = Math.min(1, k.t + DT / .32); const u = 1 - (1 - k.t) ** 2;
+          const p = { x: k.x0 + (k.x1 - k.x0) * u, y: k.y0 + (k.y1 - k.y0) * u };
+          if (k.px) this._stirSeg(k.px, p, 1.3); k.px = p; if (k.t >= 1) this._ks = null;
+        }
+        const tip = this._tip; tip.s *= .9;
+        if (this._pt && this._pp) {
+          const a = this._pp, b = this._pt;
+          if (this._down && this._down.mode === 'build') { const g = this._ground(b); if (Math.hypot(g.X - this._down.g.X, g.Z - this._down.g.Z) > .2) this._wallTo(this._down, g); }
+          else if (this._down) { if (this._down.mode === 'write') { this._inkSeg(a, b); tip.x = b.x / this._W; tip.y = b.y / this._H; tip.s = Math.min(1, tip.s / .9 + .25); } else this._stirSeg(a, b, 1); }
+          else if (this._now() - this._hoverAt < 200) { this._stirSeg(a, b, .55); this._sand(a, b); }
+          this._pp = { x: b.x, y: b.y };
+        }
+      }
+      /* ---------------- sand castles ---------------- */
+      _addC(c) { if (this._cs.length >= 24) this._cs.shift(); this._cs.push(c); this._csOn = 1; this._wake(); }
+      _tower(X, Z, k = 1) {
+        const s = clamp(Z / 1.6, .7, 1.5) * k;
+        this._addC({ w: 0, ax: X, az: Z, bx: X, bz: Z, r: .085 * s, h: .2 * s, m: 0, age: 0, cov: 0 });
+        this._sandPuff(X, Z, .09 * s);
+      }
+      _wallTo(d, g, end) {
+        const a = d.g, len = Math.hypot(g.X - a.X, g.Z - a.Z); if (len < .02) return;
+        const s = clamp((a.Z + g.Z) / 3.2, .7, 1.5);
+        this._addC({ w: 1, ax: a.X, az: a.Z, bx: g.X, bz: g.Z, r: .042 * s, h: .12 * s, m: 0, age: 0, cov: 0 });
+        this._sandPuff((a.X + g.X) / 2, (a.Z + g.Z) / 2, len * .5); d.g = g;
+      }
+      _sandPuff(X, Z, r) {
+        // the plankton stranded in the sand lights where the bucket lands
+        const q = this._proj(X, 0, Z), G = this._gx(q); if (G.y < 1 || G.y > this.NY - 2) return;
+        const rr = Math.max(1.2, r / (Z * (this._W / this._H) * F) * this.NX);
+        this._stamp(this.spk, G.x, G.y, rr * .8, .35, 1); this._stamp(this.wet, G.x, G.y, rr * 1.6, .22, 1);
+        for (let i = 0; i < 10; i++) this._mote(q.x + (Math.random() - .5) * rr * this.cw * 2, q.y, 1, .7);
+      }
+      _castle() {
+        const C = this._cs; if (!C.length) { this._csOn = 0; return; }
+        let w = 0;
+        for (const c of C) {
+          c.age += DT;
+          const pts = c.w ? [[c.ax, c.az], [(c.ax + c.bx) / 2, (c.az + c.bz) / 2], [c.bx, c.bz]] : [[c.ax, c.az - c.r], [c.ax - c.r, c.az], [c.ax + c.r, c.az], [c.ax, c.az]];
+          let n = 0, gs = [];
+          for (const [X, Z] of pts) { const q = this._proj(X, 0, Z), G = this._gx(q); gs.push([G, q]); if (G.y >= 1 && G.y < this.NY - 1 && G.x >= 0 && G.x < this.NX && this._water(G.x, G.y)) n++; }
+          const cov = n / pts.length;
+          if (cov > 0) {
+            if (!c.cov) { // the wave hits the castle: spray off its front and a flash of plankton around the base
+              const [G, q] = gs[0]; this._splash(q.x, q.y, .3 + .25 * c.h / .2);
+              for (const [g2] of gs) this._stamp(this.L, g2.x, g2.y, 2.4, .9, 0);
+              this._emit('melt', {});
+            }
+            c.m = Math.min(1.25, c.m + DT * 1.05 * cov); c.h *= Math.pow(.88, DT * cov);
+            if (this._frameN % 3 === 0) for (const [g2] of gs) { this._stamp(this.L, g2.x, g2.y, 1.6, .5, 1); this._stamp(this.fo, g2.x, g2.y, 1.4, .25, 0); }
+            if (c.m >= 1) c.h *= Math.pow(.6, DT);
+          }
+          c.cov = cov;
+          if (c.h < .008) continue;
+          C[w++] = c;
+        }
+        C.length = w; if (!w) { this._csOn = 0; this._emit('melt', { done: true }); if (this._builtOnce) this._say('The sea took your castle.'); }
+      }
+      _cUniforms(gl, u) {
+        const C = this._cs, n = C.length, A = new Float32Array(96), B = new Float32Array(96);
+        let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9, ym = 0;
+        C.forEach((c, i) => {
+          const rise = Math.min(1, c.age / .26), e = 1 - (1 - rise) ** 3, H = c.h * e * (1 - .5 * Math.min(c.m, 1)), m = Math.min(c.m, 1);
+          A.set([c.ax, c.az, c.bx, c.bz], i * 4); B.set([c.r, Math.max(H, .002), m, c.w], i * 4);
+          const R = c.r * (2.6 + .6 * m); x0 = Math.min(x0, c.ax - R, c.bx - R); x1 = Math.max(x1, c.ax + R, c.bx + R); z0 = Math.min(z0, c.az - R, c.bz - R); z1 = Math.max(z1, c.az + R, c.bz + R); ym = Math.max(ym, H);
+        });
+        gl.uniform1f(u.uCn, n); if (!n) return;
+        gl.uniform4fv(u.uCa, A); gl.uniform4fv(u.uCb, B); gl.uniform4f(u.uCB, x0, x1, z0, z1); gl.uniform1f(u.uCY, ym + .01);
+      }
+      /* ---------------- skipping stones ---------------- */
+      _throw(p) {
+        const T = this._ground(p), side = p.x / this._W < .5 ? -1 : 1, X0 = side * .18 + (Math.random() - .5) * .05, Y0 = .42, Z0 = .5;
+        const tf = clamp(.26 + .07 * T.Z, .3, .62), vx = (T.X - X0) / tf, vz = (T.Z - Z0) / tf, vy = (.5 * GR * tf * tf - Y0) / tf;
+        this._st.push({ X: X0, Y: Y0, Z: Z0, vx, vy, vz, sk: 0, max: 4 + Math.round(Math.random() * 2 + clamp((T.Z - 2) / 3, 0, 2)), age: 0, spin: Math.random() * 6 });
+        this._emit('stone', { x: +(p.x / this._W).toFixed(3), y: +(p.y / this._H).toFixed(3) });
+        if (!this._threwOnce) { this._threwOnce = true; this._say('Skipping a stone.'); }
+      }
+      _stones() {
+        const S = this._st; if (!S.length) return; let w = 0;
+        for (const s of S) {
+          s.age += DT; s.vy -= GR * DT; s.X += s.vx * DT; s.Y += s.vy * DT; s.Z += s.vz * DT; s.spin += DT * 22;
+          if (s.Y <= 0 && s.vy < 0) {
+            const q = this._proj(s.X, 0, s.Z), G = this._gx(q);
+            if (G.y < 1 || G.x < 1 || G.x > this.NX - 2) continue;
+            const wet = this._water(G.x, G.y), sp = Math.hypot(s.vx, s.vz), r = (1.5 + 4 * G.y / this.NY) / this.cw;
+            if (!wet) { this._stamp(this.spk, G.x, G.y, r * 2, .8, 1); this._stamp(this.wet, G.x, G.y, r * 2.4, .8, 1); this._stamp(this.L, G.x, G.y, r * 2, .6, 0); continue; }
+            const last = s.sk >= s.max || -s.vy < .3;
+            if (last) { // the stone goes in: a full splash, rings, and a light that sinks with it
+              this._splash(q.x, q.y, .55); this._ring(G, .9); this._ring(G, .5, -.25);
+              this._stamp(this.h, G.x, G.y, r * 2.5, .35, 2); this._stamp(this.L, G.x, G.y, r * 2.2, 1.6, 0); this._wakeDab(G.x, G.y, 26, .5);
+              this._emit('sink', { skips: s.sk }); this._say(s.sk === 1 ? 'One skip.' : s.sk + ' skips.'); continue;
+            }
+            // a skip: the stone kisses the surface, throws a low sheet of drops forward and leaves a ring
+            s.sk++; const k = .38 + .3 * Math.min(1, sp / 6);
+            this._splash(q.x, q.y, .24 + .12 * k); this._ring(G, .55);
+            this._stamp(this.h, G.x, G.y, r * 1.6, .16, 2); this._stamp(this.L, G.x, G.y, r * 1.8, 1.1, 0); this._wakeDab(G.x, G.y, 16, .35);
+            s.Y = 0; s.vy = -s.vy * .62; s.vx *= .84; s.vz *= .84;
+          }
+          if (s.Z > 60) continue; S[w++] = s;
+        }
+        S.length = w;
+      }
+      _ring(G, a, t = 0) {
+        const v = (G.y + .5) / this.NY, z = 1 / (Math.max(v, .01) * (1 - H0) * F);
+        this._rings.push({ x: ((G.x + .5) / this.NX - .5) * this._W / this._H * F * z, z, t, a: this._rm ? a * .5 : a });
+      }
+      _cols(t) {
+        const { NX } = this, W = this._waves;
+        for (let i = 0; i < NX; i++) {
+          const x = (i + .5) / NX, base = this.s0[i]; let shr = base, crv = -.1, swa = 0, brk = 0, bv = -1, bs = 0, wst = 0;
+          for (const w of W) {
+            const a = t - w.t0 - (w.peel * (w.dir > 0 ? x : 1 - x) + .12 * n1(x * 4 + w.seed)); if (a < 0) continue;
+            const fade = ss(0, .45, t - w.born), vb = .17 + .035 * n1(x * 3 + w.seed * 1.7);
+            const run = w.s * (.3 + .12 * n1(x * 2.3 + w.seed * 3.1)) + w.x, TU = 1.2 + run * 1.5, TD = 2.1 + run * 2.6;
+            if (a < TA) {
+              const u = a / TA, cv = vOf(zOf(.05) + (zOf(vb) - zOf(.05)) * u);
+              if (cv > crv) { crv = cv; swa = w.s * ss(0, .5, u) * fade; brk = w.s * .28 * ss(.72, 1, u) * fade; wst = w.s; }
+            } else if (a < TA + TB) {
+              const u = (a - TA) / TB, ue = 1 - (1 - u) ** 1.45, cv = vOf(zOf(vb) + (zOf(base) - zOf(vb)) * ue);
+              const b = w.s * (u < .09 ? .28 + .72 * u / .09 : 1 - (u - .09) * .62) * fade * (1 - ss(.7, 1, u));
+              if (cv > crv) { crv = cv; swa = w.s * (1 - ss(0, .55, u) * .82) * (1 - ss(.6, 1, u)) * fade; brk = b; wst = w.s; }
+              if (cv > bv) { bv = cv; bs = b; }
+              if (a - TA < .09) shr = Math.max(shr, base);
+            } else {
+              const a2 = a - TA - TB; let up;
+              if (a2 < TU) up = 1 - (1 - a2 / TU) ** 2.1; else if (a2 < TU + TD) up = 1 - ss(0, 1, (a2 - TU) / TD); else continue;
+              shr = Math.max(shr, base + run * up * fade);
+            }
+          }
+          this.sv[i] = clamp((shr - this.sh[i]) / DT, -1.5, 1.5);
+          if (shr > this.hw[i]) { this.hw[i] = shr; this.bb[i] = 1; } else { this.bb[i] *= .9985; if (shr < this.hw[i] - .02) this.hw[i] -= DT * .0015; } this.sh[i] = shr; this.fv[i] = shr >= this.fv[i] ? shr : this.fv[i] + (shr - this.fv[i]) * DT / 2.6; this.cr[i] = crv; this.sw[i] = swa; this.bk[i] = brk; this.ws[i] = wst;
+          this.bvel[i] = bv >= 0 && this.bVp[i] >= 0 ? clamp((bv - this.bVp[i]) / DT, 0, 1) : 0; this.bVp[i] = bv; this.bV[i] = bv; this.bS[i] = bs;
+        }
+      }
+      _step() {
+        const t = this._t, { NX, NY } = this, N = NX * NY, fr = ++this._frameN;
+        if (!this._rm && t >= this._next) { const s = .7 + Math.random() * .38; this._spawn(s, t, true, this._reach(s)); this._next = t + this.tide * (.85 + Math.random() * .3); this._emit('wave', { strength: +s.toFixed(2), auto: true }); }
+        this._waves = this._waves.filter((w) => t - w.t0 < 13);
+        this._cols(t); this._parts(); this._wake2(); this._castle(); this._stones();
+        const { L, fo, mk, R, ex, ez, ax, az, sh, s0, sv, bV, bS, bvel } = this;
+        for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) {
+          const k = j * NX + i, js = sh[i] * NY - .5; let m = j < js - 3 ? .991 : j < js ? .968 : 0;
+          if (i < 3 || i > NX - 4 || j < 2 || j > NY - 3) m *= .9; mk[k] = m;
+        }
+        this._input();
+        // breaking bores and the swash edge: light, foam and turbulence
+        for (let i = 1; i < NX - 1; i++) {
+          if (bV[i] >= 0 && bS[i] > .01) {
+            const jb = bV[i] * NY, j0 = Math.max(1, Math.floor(jb - .075 * NY)), j1 = Math.min(NY - 2, Math.ceil(jb + 1.5));
+            const clump = .25 + .75 * n1(i * .11 + t * .9 + this._waves.length * 7) ** 1.4;
+            for (let j = j0; j <= j1; j++) {
+              const k = j * NX + i, dj = (j + .5 - jb) / NY, w = dj > 0 ? Math.exp(-((dj * NY) ** 2)) : Math.exp(dj / .022), rr = R[(k + fr * 7919) % N];
+              L[k] += DT * (dj > 0 ? 70 : 9) * bS[i] * w * clump * (.35 + .65 * R[k]); fo[k] += DT * 2.6 * bS[i] * w;
+              this.h[k] += (rr - .5) * bS[i] * w * .007 * ex[j];
+            }
+          }
+          const js = sh[i] * NY - .5, spd = Math.abs(sv[i]);
+          if (spd > .004) for (let j = Math.max(1, Math.floor(js - 2.5)); j <= Math.min(NY - 2, Math.ceil(js + 1)); j++) {
+            const k = j * NX + i, w = Math.exp(-((j - js) ** 2) * .6);
+            L[k] += DT * w * spd * (sv[i] > 0 ? 34 : 6) * (.3 + R[(k + fr * 31) % N]); fo[k] += DT * w * spd * 4;
+          }
+        }
+        // ripples: damped wave equation in perspective; fast water lights the plankton
+        const EK = this._rm ? 4 : 6;
+        for (let s = 0; s < this.sub; s++) {
+          const h = this.h, hp = this.hp;
+          for (let j = 1; j < NY - 1; j++) {
+            const a = ax[j], b = az[j], r0 = j * NX, ie = 1 / ex[j], cap = 3 * ex[j];
+            for (let i = 1; i < NX - 1; i++) {
+              const k = r0 + i, c = h[k]; let nv = (2 * c - hp[k] + a * (h[k - 1] + h[k + 1] - 2 * c) + b * (h[k - NX] + h[k + NX] - 2 * c)) * mk[k];
+              if (nv > cap) nv = cap; else if (nv < -cap) nv = -cap;
+              hp[k] = nv; const e = Math.abs(nv - c) * ie; if (e > .03 && L[k] < .5) L[k] += Math.min(.5 - L[k], (e - .03) * EK);
+            }
+          }
+          this.h = hp; this.hp = h;
+        }
+        // advect light, foam and writing with the moving water
+        const { L2, fo2, wl, wl2 } = this, kq = NY * DT;
+        for (let j = 0; j < NY; j++) {
+          const v = (j + .5) / NY;
+          for (let i = 0; i < NX; i++) {
+            const k = j * NX + i, lo = s0[i] - .05; let vy = 0;
+            if (v > lo && v < sh[i] + .012) vy = sv[i] * clamp((v - lo) / (sh[i] - lo + 1e-4), 0, 1);
+            if (bV[i] >= 0 && v > bV[i] - .1 && v < bV[i] + .012) vy += bvel[i] * clamp(1 - (bV[i] - v) / .1, 0, 1) * .85;
+            if (vy === 0) { L2[k] = L[k]; fo2[k] = fo[k]; wl2[k] = wl[k]; continue; }
+            const sj = clamp(j - vy * kq, 0, NY - 1.001), si = clamp(i + vy * kq * (R[k] - .5) * .7, 0, NX - 1.001);
+            const ii = si | 0, jj = sj | 0, fx = si - ii, fy = sj - jj, a = jj * NX + ii, b = a + (ii < NX - 1 ? 1 : 0), c = a + (jj < NY - 1 ? NX : 0), d = c + (ii < NX - 1 ? 1 : 0);
+            const w0 = (1 - fx) * (1 - fy), w1 = fx * (1 - fy), w2 = (1 - fx) * fy, w3 = fx * fy;
+            L2[k] = L[a] * w0 + L[b] * w1 + L[c] * w2 + L[d] * w3; fo2[k] = fo[a] * w0 + fo[b] * w1 + fo[c] * w2 + fo[d] * w3; wl2[k] = wl[a] * w0 + wl[b] * w1 + wl[c] * w2 + wl[d] * w3;
+          }
+        }
+        this.L = L2; this.L2 = L; this.fo = fo2; this.fo2 = fo; this.wl = wl2; this.wl2 = wl;
+        // decay, wash, wetness, stranded plankton
+        const Ln = this.L, Fn = this.fo, In = this.ik, wet = this.wet, spk = this.spk, cov = this.cov, Wl = this.wl;
+        const dL = Math.exp(-DT / .8), dF = Math.exp(-DT / 2), dS = Math.exp(-DT / 2.6), dI = this._rm ? 1 : Math.exp(-DT / 50), dW = DT / 38, dX = Math.exp(-DT / 1.7);
+        let e = 0, washed = 0, isum = 0, iv = 0;
+        for (let j = 0; j < NY; j++) {
+          const v = (j + .5) / NY;
+          for (let i = 0; i < NX; i++) {
+            const k = j * NX + i, covd = v < sh[i];
+            if (Fn[k] > .01) Ln[k] += DT * Fn[k] * (.12 + R[(k + fr * 131) % N] * .4);
+            if (covd) {
+              if (!cov[k] && In[k] > .04) { const f = In[k] * .5; In[k] -= f; Ln[k] += f * 5; Wl[k] += f * 1.8; washed += f; if (In[k] > .25 && R[(k + fr * 17) % N] < .05) this._mote((i + .5) * this.cw, (H0 + (j + .5) / NY * (1 - H0)) * this._H, 1, .5); }
+              const tr = In[k] * .75 * DT; In[k] -= tr; Ln[k] += tr * 3.2; Wl[k] += tr * 1.5; washed += tr; wet[k] = 1;
+            }
+            else { In[k] *= dI; if (wet[k] > 0) wet[k] = Math.max(0, wet[k] - dW); if (cov[k]) spk[k] = Math.max(spk[k], Math.min(1, Ln[k] * .45 + Fn[k] * .5)); }
+            cov[k] = covd ? 1 : 0;
+            Ln[k] = Math.min(2.2, Ln[k] * dL); Fn[k] = Math.min(1.2, Fn[k] * dF); spk[k] *= dS; Wl[k] = Math.min(2, Wl[k] * dX);
+            e += Ln[k] + spk[k] + Wl[k]; if (In[k] > .05) { isum += In[k]; if (In[k] > .3 && !covd && v > iv) iv = v; }
+          }
+        }
+        let hm = 0; for (let k = NX * 2; k < N; k += 7) { const a = Math.abs(this.h[k]) / ex[(k / NX) | 0]; if (a > hm) hm = a; }
+        this._energy = e / N + hm;
+        this._inkV = iv; this._washed += washed;
+        if (washed > .02 && fr % 6 === 0) this._bake();
+        if (isum < .5 && this._inkAny) { this._ic.clearRect(0, 0, this._iw, this._ih); this._inkAny = 0; this._inkDirty = 1; }
+        if (isum > 1) this._inkAny = 1;
+        if (!this._down && this._armed && isum > this._inkPk) { this._inkPk = isum; this._washed = 0; }
+        if (this._armed && this._inkPk > 12 && !this._down && isum < this._inkPk * .25 && this._washed > Math.min(8, this._inkPk * .05)) { this._armed = false; this._inkPk = 0; this._washed = 0; this._emit('wash', {}); this._say('The sea washed your writing away.'); }
+        if (isum < 1) this._inkPk = 0;
+        this._t += DT; if (!this._rm) this._ts = this._t;
+      }
+      _bake() {
+        const { NX, NY } = this; if (!this._mc) { this._mc = document.createElement('canvas'); }
+        const m = this._mc; if (m.width !== NX || m.height !== NY) { m.width = NX; m.height = NY; this._md = m.getContext('2d').createImageData(NX, NY); }
+        const d = this._md.data; for (let k = 0; k < NX * NY; k++) { d[k * 4 + 3] = clamp(this.ik[k] * 2.2, 0, 1) * 255; }
+        m.getContext('2d').putImageData(this._md, 0, 0);
+        const c = this._ic; c.globalCompositeOperation = 'destination-in'; c.drawImage(m, 0, 0, this._iw, this._ih); c.globalCompositeOperation = 'source-over'; this._inkDirty = 1;
+      }
+      _pack() {
+        const { NX, NY, BX, BY, h, L, fo, ik, wet, spk, wl, ex, ez, P0, P1, P2, P3, b0, b1, b2, bt } = this;
+        for (let j = 0; j < NY; j++) {
+          const jm = j > 0 ? -NX : 0, jp = j < NY - 1 ? NX : 0, ix = .5 / ex[j], iz = .5 / ez[j];
+          for (let i = 0; i < NX; i++) {
+            const k = j * NX + i, o = k * 4, im = i > 0 ? -1 : 0, ip = i < NX - 1 ? 1 : 0;
+            const sx = (h[k + ip] - h[k + im]) * ix, sz = -(h[k + jp] - h[k + jm]) * iz;
+            P0[o] = clamp(128 + sx * 110, 0, 255); P0[o + 1] = clamp(128 + sz * 110, 0, 255);
+            P0[o + 2] = Math.sqrt(Math.min(L[k] / 3, 1)) * 255; P0[o + 3] = Math.min(fo[k], 1) * 255;
+            P1[o] = Math.sqrt(Math.min(ik[k] / 1.5, 1)) * 255; P1[o + 1] = wet[k] * 255; P1[o + 2] = Math.min(spk[k], 1) * 255; P1[o + 3] = Math.sqrt(Math.min(wl[k] / 2, 1)) * 255;
+          }
+        }
+        for (let j = 0; j < BY; j++) for (let i = 0; i < BX; i++) {
+          let s = 0, n = 0;
+          for (let dj = 0; dj < 2; dj++) for (let di = 0; di < 2; di++) { const x = i * 2 + di, y = j * 2 + dj; if (x < NX && y < NY) { const k = y * NX + x; s += L[k] + ik[k] * .55 + fo[k] * .12 + spk[k] * .35 + wl[k] * .4; n++; } }
+          b0[j * BX + i] = s / n;
+        }
+        const blur = (src, dst, r) => {
+          const w = 1 / (2 * r + 1);
+          for (let pass = 0; pass < 2; pass++) {
+            for (let j = 0; j < BY; j++) { let a = 0; const o = j * BX; for (let i = -r; i <= r; i++) a += src[o + clamp(i, 0, BX - 1)];
+              for (let i = 0; i < BX; i++) { bt[o + i] = a * w; a += src[o + Math.min(i + r + 1, BX - 1)] - src[o + Math.max(i - r, 0)]; } }
+            for (let i = 0; i < BX; i++) { let a = 0; for (let j = -r; j <= r; j++) a += bt[clamp(j, 0, BY - 1) * BX + i];
+              for (let j = 0; j < BY; j++) { dst[j * BX + i] = a * w; a += bt[Math.min(j + r + 1, BY - 1) * BX + i] - bt[Math.max(j - r, 0) * BX + i]; } }
+            src = dst;
+          }
+        };
+        blur(b0, b1, 2); blur(b1, b2, 5);
+        let gsum = 0, gn = 0; const gy = Math.floor(BY * .6);
+        for (let k = 0; k < BX * BY; k++) {
+          const o = k * 4; P2[o] = Math.sqrt(Math.min(b1[k] / 2, 1)) * 255; P2[o + 1] = Math.sqrt(Math.min(b2[k] / 2, 1)) * 255; P2[o + 2] = 0; P2[o + 3] = 255;
+          if (k < gy * BX) { gsum += b2[k]; gn++; }
+        }
+        for (let i = 0; i < NX; i++) {
+          const s = Math.round(clamp(this.sh[i], 0, 1) * 65535), c = Math.round(clamp((this.cr[i] + .1) / 1.2, 0, 1) * 65535), o = i * 4, o2 = (NX + i) * 4;
+          P3[o] = s >> 8; P3[o + 1] = s & 255; P3[o + 2] = c >> 8; P3[o + 3] = c & 255;
+          P3[o2] = clamp(this.sw[i], 0, 1) * 255; P3[o2 + 1] = clamp(this.bk[i], 0, 1) * 255; P3[o2 + 2] = clamp(128 + this.sv[i] * 200, 0, 255); P3[o2 + 3] = clamp(this.s0[i], 0, 1) * 255;
+          const hw = Math.round(clamp(this.hw[i], 0, 1) * 65535), o3 = (NX * 2 + i) * 4; P3[o3] = hw >> 8; P3[o3 + 1] = hw & 255; P3[o3 + 2] = this.bb[i] * 255; P3[o3 + 3] = clamp(this.fv[i], 0, 1) * 255;
+        }
+        this._graw = gsum / gn; const target = this._rm ? Math.max(.14, clamp((gsum / gn - .06) * 2.2, 0, 1)) : clamp((gsum / gn - .06) * 2.2, 0, 1);
+        this._glow += (target - this._glow) * (target > this._glow ? .3 : .06);
+        if (Math.abs(this._glow - this._glowSet) > .004) { this._glowSet = this._glow; this.style.setProperty('--glow', this._glow.toFixed(3)); }
+      }
+
+      /* ---------------- droplets and drifting sparks (world space: X across, Y up, Z ahead; the eye is 1 above the sand) ---------------- */
+      _ground(p) { const d = Math.max(p.y / this._H - H0, .004), Z = 1 / (F * d); return { X: (p.x / this._W - .5) * (this._W / this._H) * F * Z, Z }; }
+      _proj(X, Y, Z) { return { x: (.5 + X / ((this._W / this._H) * F * Z)) * this._W, y: (H0 + (1 - Y) / (F * Z)) * this._H }; }
+      _splash(px, py, s = 1) {
+        // a hand going into the water: a crown of drops, a jet that follows from the middle, and fine spray
+        const g = this._ground({ x: px, y: py }), P = this._P, rm = this._rm; if (rm) s *= .4;
+        const V = Math.sqrt(2 * GR * .34) * s, add = (vx, vy, vz, r, delay, b) => P.push({ k: 0, X: g.X, Y: .006, Z: g.Z, vx, vy, vz, r, age: -delay, b });
+        if (!rm) P.push({ k: 2, X: g.X, Y: 0, Z: g.Z, vx: 0, vy: 0, vz: 0, r: .17 * s, h: .13 * s, age: 0, life: .46, b: 1 });
+        const n = Math.round((rm ? 10 : 46) * Math.min(1, s + .3));
+        for (let i = 0; i < n; i++) { const a = (i + Math.random() * .6) / n * 6.283, sp = V * (.7 + Math.random() * .4), out = .32 + Math.random() * .28; add(Math.cos(a) * sp * out, sp * (.72 + Math.random() * .2), Math.sin(a) * sp * out * .9, .0025 + Math.random() * .006, Math.random() * .04, .75 + Math.random() * .45); }
+        if (rm) return;
+        for (let i = 0; i < 6 * s; i++) add((Math.random() - .5) * .18, V * (1.05 + Math.random() * .35), (Math.random() - .5) * .14, .005 + Math.random() * .006, .13 + i * .022, 1);
+        for (let i = 0; i < 22 * s; i++) { const a = Math.random() * 6.283, sp = V * (.4 + Math.random() * .7); add(Math.cos(a) * sp * .8, sp * (.5 + Math.random() * .7), Math.sin(a) * sp * .7, .002 + Math.random() * .004, Math.random() * .06, .6 + Math.random() * .5); }
+      }
+      _mote(px, py, b = 1, up = .25) {
+        if (this._P.length > 650) return;
+        const g = this._ground({ x: px, y: py });
+        this._P.push({ k: 1, X: g.X + (Math.random() - .5) * .02, Y: .004, Z: g.Z + (Math.random() - .5) * .02, vx: (Math.random() - .5) * .12, vy: (.03 + Math.random() * .07) * (1 + up * 4), vz: (Math.random() - .5) * .1, r: .0012 + Math.random() * .0018, age: 0, life: .7 + Math.random() * 1.1, b, ph: Math.random() * 6.283 });
+      }
+      _sand(a, b) {
+        const G = this._gx(b); if (G.y < 0 || this._water(G.x, G.y)) return;
+        const d = Math.hypot(b.x - a.x, b.y - a.y), k = clamp(Math.round(G.y), 0, this.NY - 1) * this.NX + clamp(Math.round(G.x), 0, this.NX - 1), w = this.wet[k];
+        if (w < .15 || d < 1) return;
+        if (Math.random() < d * .05 * w) this._mote(b.x + (Math.random() - .5) * 8, b.y + (Math.random() - .5) * 4, .35 + w * .4, .1);
+        this._stamp(this.spk, G.x, G.y, 2.2 / this.cw, .22 * w, 1);
+      }
+      _parts() {
+        const P = this._P; if (!P.length) return; let w = 0;
+        for (const p of P) {
+          p.age += DT; if (p.age < 0) { P[w++] = p; continue; }
+          if (p.k === 2) { if (p.age > p.life) continue; }
+          else if (p.k === 0) {
+            p.vy -= GR * DT; p.X += p.vx * DT; p.Y += p.vy * DT; p.Z += p.vz * DT;
+            if (p.Y <= 0 && p.vy < 0) { this._land(p); continue; }
+          } else {
+            const f = Math.pow(.2, DT); p.vx *= f; p.vz *= f; p.vy *= Math.pow(.5, DT); p.X += p.vx * DT; p.Y += p.vy * DT; p.Z += p.vz * DT;
+            if (p.age > p.life) continue;
+          }
+          if (p.Z < .4 || p.Z > 80) continue; P[w++] = p;
+        }
+        P.length = w;
+      }
+      _land(p) {
+        // where a drop falls back it lights the plankton and leaves a small ring
+        const q = this._proj(p.X, 0, p.Z), G = this._gx(q); if (G.y < 1 || G.x < 1 || G.x > this.NX - 2 || G.y > this.NY - 2) return;
+        const m = .35 + Math.min(1, p.r * 90), r = (1 + 2.5 * (G.y / this.NY)) / this.cw * (.6 + m);
+        if (this._water(G.x, G.y)) { this._stamp(this.h, G.x, G.y, r, .07 * m, 2); this._stamp(this.L, G.x, G.y, r * 1.2, .5 * p.b * m, 0); if (m > 1 && this._rings.length < 8) this._ring(G, .22); }
+        else { this._stamp(this.spk, G.x, G.y, r, .6 * p.b, 1); this._stamp(this.wet, G.x, G.y, r * 1.5, .7, 1); }
+      }
+      _drawFx() {
+        const c = this._fxc, P = this._P, cw = this._fx.width, ch = this._fx.height;
+        if (!P.length && !this._st.length) { if (this._fxOn) { c.clearRect(0, 0, cw, ch); this._fxOn = 0; } return; }
+        this._fxOn = 1; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cw, ch);
+        const k = this._dpr, gI = clamp(this.intensity, .2, 1.6); c.setTransform(k, 0, 0, k, 0, 0); c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
+        const seg = (a, b, wdt, col) => { c.strokeStyle = col; c.lineWidth = wdt; c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x + .01, b.y); c.stroke(); };
+        for (const p of P) {
+          if (p.age < 0) continue;
+          const a = this._proj(p.X, p.Y, p.Z), r = Math.max(.45, p.r * this._H / (F * p.Z)), dist = clamp(3.2 / p.Z, .35, 1);
+          if (p.k === 2) { // the crown: a thin wall of lit water thrown up in a ring, then falling apart
+            const u = p.age / p.life, rr = .02 + p.r * (1 - (1 - u) ** 2.2), hh = p.h * Math.sin(Math.PI * Math.min(1, u * 1.15)), al = gI * (1 - u) ** 1.4;
+            const m = this._proj(p.X, hh * .5, p.Z), rx = rr * this._H / (F * p.Z), ry = Math.max(.5, rr * (1 - hh * .5) / (F * p.Z * p.Z) * this._H), th = hh * this._H / (F * p.Z);
+            c.lineWidth = Math.max(1, th); c.strokeStyle = `rgba(40,160,255,${(.16 * al).toFixed(3)})`; c.beginPath(); c.ellipse(m.x, m.y, rx, ry, 0, 0, 7); c.stroke();
+            const t = this._proj(p.X, hh, p.Z); c.lineWidth = Math.max(.6, th * .18); c.strokeStyle = `rgba(170,235,255,${(.5 * al).toFixed(3)})`; c.beginPath(); c.ellipse(t.x, t.y, rx, ry, 0, 0, 7); c.stroke();
+            continue;
+          }
+          if (p.k === 0) {
+            const b = this._proj(p.X - p.vx * .014, p.Y - p.vy * .014, p.Z - p.vz * .014), al = p.b * gI * dist;
+            seg(a, b, r * 3.2, `rgba(20,140,255,${(.1 * al).toFixed(3)})`); seg(a, b, r * 1.5, `rgba(120,220,255,${(.55 * al).toFixed(3)})`); seg(a, b, Math.max(.45, r * .7), `rgba(240,252,255,${Math.min(1, .95 * al).toFixed(3)})`);
+          } else {
+            const u = p.age / p.life, al = p.b * gI * Math.sin(Math.PI * Math.min(1, u * 1.15)) * (.65 + .35 * Math.sin(p.age * 18 + p.ph));
+            if (al <= 0) continue;
+            c.fillStyle = `rgba(30,150,255,${(.18 * al).toFixed(3)})`; c.beginPath(); c.arc(a.x, a.y, r * 3, 0, 7); c.fill();
+            c.fillStyle = `rgba(190,240,255,${Math.min(1, .9 * al).toFixed(3)})`; c.beginPath(); c.arc(a.x, a.y, r, 0, 7); c.fill();
+          }
+        }
+        for (const st of this._st) { // a flat, moonlit stone, spinning as it flies
+          const a = this._proj(st.X, st.Y + .012, st.Z), R = Math.max(1.6, .048 * this._H / (F * st.Z)), sq = .32 + .22 * Math.abs(Math.sin(st.spin)), tl = Math.atan2(st.vy * .2, 1) * .3;
+          c.fillStyle = 'rgba(70,78,92,.85)'; c.beginPath(); c.ellipse(a.x, a.y, R, R * sq, tl, 0, 7); c.fill();
+          c.fillStyle = 'rgba(165,178,198,.7)'; c.beginPath(); c.ellipse(a.x + R * .12, a.y - R * sq * .3, R * .62, R * sq * .45, tl, 0, 7); c.fill();
+          c.fillStyle = 'rgba(235,240,250,.6)'; c.beginPath(); c.ellipse(a.x + R * .3, a.y - R * sq * .45, R * .22, R * sq * .16, tl, 0, 7); c.fill();
+        }
+      }
+
+      /* ---------------- film mode: step frame by frame for a capture at any resolution ---------------- */
+      film(on = true) { this._film = !!on; cancelAnimationFrame(this._raf); this._raf = 0; this._q = 1; this._ft = 0; this.NX = 0; this._resize(); if (!on) this._wake(); }
+      filmStep() { if (!this._film) return; this._step(); this._ft += DT * 1000; this._draw(); }
+      press(x, y) { const r = this.getBoundingClientRect(); this._press(r.left + x * this._W, r.top + y * this._H); }
+      drag(x, y) { const r = this.getBoundingClientRect(); this._move(r.left + x * this._W, r.top + y * this._H, true, 'touch'); }
+      lift(x, y) { const r = this.getBoundingClientRect(); this._release(r.left + x * this._W, r.top + y * this._H); }
+
+      /* ---------------- rendering ---------------- */
+      _initGL() {
+        let gl = null;
+        try { gl = this._cv.getContext('webgl', { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'high-performance' }); } catch (e) { gl = null; }
+        if (gl) {
+          const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (gl.getShaderParameter(s, gl.COMPILE_STATUS)) return s; console.warn('glow-tide shader:', gl.getShaderInfoLog(s)); return null; };
+          const vs = sh(gl.VERTEX_SHADER, VS), fs = sh(gl.FRAGMENT_SHADER, FS), pr = gl.createProgram();
+          if (vs && fs) { gl.attachShader(pr, vs); gl.attachShader(pr, fs); gl.linkProgram(pr); }
+          if (!vs || !fs || !gl.getProgramParameter(pr, gl.LINK_STATUS)) gl = null;
+          else {
+            gl.useProgram(pr); const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b);
+            gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+            const loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+            this._u = {}; ['uR', 'uG2', 'uI', 'uWI', 'uMS', 'uP', 'uT', 'uH', 'uF', 'uA', 'uG', 'uSt', 'uD', 'uM', 'uS0', 'uS1', 'uS2', 'uS3', 'uS4', 'uS5', 'uRg', 'uCa', 'uCb', 'uCB', 'uCn', 'uCY'].forEach((n) => { this._u[n] = gl.getUniformLocation(pr, n); });
+            this._tx = [0, 1, 2, 3, 4, 5].map((k) => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + k); gl.bindTexture(gl.TEXTURE_2D, t);
+              [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER].forEach((p) => gl.texParameteri(gl.TEXTURE_2D, p, gl.LINEAR));
+              [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach((p) => gl.texParameteri(gl.TEXTURE_2D, p, gl.CLAMP_TO_EDGE));
+              gl.uniform1i(this._u['uS' + k], k); return t; });
+            gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+            this._cv.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this._gl = null; cancelAnimationFrame(this._raf); this._raf = 0; });
+            this._cv.addEventListener('webglcontextrestored', () => { this._initGL(); this._texDirty = true; this._resize(); this._wake(); });
+          }
+        }
+        this._gl = gl;
+        if (!gl) this._ctx = this._cv.getContext('2d');
+      }
+      _draw() {
+        if (!this.NX) return;
+        this._pack();
+        const gl = this._gl;
+        if (!gl) return this._draw2d();
+        const { NX, NY, BX, BY } = this, up = (k, w, h, d) => { gl.activeTexture(gl.TEXTURE0 + k); gl.bindTexture(gl.TEXTURE_2D, this._tx[k]);
+          if (this._texDirty) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, d); else gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, d); };
+        up(0, NX, NY, this.P0); up(1, NX, NY, this.P1); up(2, BX, BY, this.P2); up(3, NX, 3, this.P3); this._texDirty = false;
+        if (this._wakeUp) { gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D, this._tx[5]); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, this._wc); this._wakeUp = 0; }
+        if (this._inkDirty) { gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, this._tx[4]); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, this._ic.canvas); this._inkDirty = 0; }
+        const rg = new Float32Array(32); this._rings.forEach((g, k) => { const t = Math.max(g.t, 0); rg.set([g.x, g.z, .02 + this._cW * .85 * t, g.t > 0 ? g.a * (1 - t / 2.2) ** 1.3 : 0], k * 4); });
+        gl.uniform4fv(this._u.uRg, rg); this._cUniforms(gl, this._u);
+        const u = this._u, cw = this._cv.width, ch = this._cv.height;
+        gl.uniform2f(u.uR, cw, ch); gl.uniform2f(u.uG2, NX, NY); gl.uniform1f(u.uT, this._ts % 1000); gl.uniform1f(u.uH, H0); gl.uniform1f(u.uF, F); gl.uniform1f(u.uA, this._W / this._H);
+        gl.uniform1f(u.uG, this.intensity); gl.uniform1f(u.uSt, this._rm ? 1 : 0); gl.uniform1f(u.uD, this._dpr); gl.uniform3fv(u.uM, this._moon); gl.uniform2f(u.uMS, this._ms[0], this._ms[1]);
+        gl.uniform2f(u.uI, 1 / this._iw, 1 / this._ih); gl.uniform2f(u.uWI, 1.5 / this._wc.width, 1.5 / this._wc.height); gl.uniform3f(u.uP, this._tip.x, this._tip.y, this._tip.s * .9);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+        this._drawFx();
+      }
+      _draw2d() {
+        const c = this._ctx; if (!c) return;
+        const { NX, NY } = this, cw = this._cv.width, ch = this._cv.height;
+        if (!this._off || this._off.width !== NX) { this._off = document.createElement('canvas'); this._off.width = NX; this._off.height = NY; this._img = this._off.getContext('2d').createImageData(NX, NY); }
+        const d = this._img.data;
+        for (let k = 0; k < NX * NY; k++) { const g = Math.min(1, this.L[k] * .5 + this.ik[k] * .8 + this.spk[k] * .4 + this.fo[k] * .2), o = k * 4; d[o] = 40 + 180 * g * g; d[o + 1] = 150 + 100 * g; d[o + 2] = 255; d[o + 3] = g * 255; }
+        this._off.getContext('2d').putImageData(this._img, 0, 0);
+        c.clearRect(0, 0, cw, ch); c.imageSmoothingEnabled = true; c.globalCompositeOperation = 'lighter';
+        c.drawImage(this._off, 0, ch * H0, cw, ch * (1 - H0)); c.globalCompositeOperation = 'source-over';
+      }
+      _wake() {
+        if (this._film || this._raf || !this.isConnected || !this._vis || document.hidden) return;
+        this._last = 0; this._raf = requestAnimationFrame(this._tick);
+      }
+      _frame(ts) {
+        this._raf = 0;
+        if (!this._vis || document.hidden || !this.NX) return;
+        const dt = this._last ? Math.min(.05, (ts - this._last) / 1000) : DT; this._last = ts;
+        this._acc += dt; let n = 0;
+        while (this._acc >= DT * .999 && n < 3) { this._step(); this._acc -= DT; n++; }
+        if (n === 3) this._acc = 0;
+        if (n) this._draw();
+        if (dt > .024) this._slow++; else this._slow = Math.max(0, this._slow - .5);
+        if (this._slow > 90 && this._q > .6 && !this._film) { this._q *= .85; this._slow = 0; this._resize(); }
+        const busy = this._down || this._ks || this._q2.length || this._waves.length || this._P.length || this._wakeOn || this._st.length || this._cs.some((c) => c.age < .4 || c.cov) || this._tip.s > .01 || this._energy > .004 || this._now() - this._hoverAt < 400;
+        if (!this._rm || busy) this._raf = requestAnimationFrame(this._tick);
+      }
+    }
+    customElements.define(TAG, GlowTide);
+  })();
+  </script>
+
+  <script>
+  /* demo wiring: a "Send a wave" button that works where click is swallowed (neuform.ai) */
+  (() => {
+    function onActivate(root, selector, fn) {
+      let press = null, last = 0;
+      const hit = (e) => { const t = e.target && e.target.closest && e.target.closest(selector); return t && root.contains(t) ? t : null; };
+      const begin = (e) => { if (press && performance.now() - press.at < 50) return; const t = hit(e); if (!t) return; const p = e.touches ? e.touches[0] : e; press = { t, x: p.clientX, y: p.clientY, at: performance.now() }; };
+      const end = (e) => {
+        if (!press) return; const p = e.changedTouches ? e.changedTouches[0] : e, t = press.t;
+        const ok = Math.hypot(p.clientX - press.x, p.clientY - press.y) < 10 && performance.now() - press.at < 900; press = null;
+        if (!ok || performance.now() - last < 400) return;
+        const under = document.elementFromPoint(p.clientX, p.clientY); if (under && !t.contains(under)) return;
+        last = performance.now(); fn(t, e);
+      };
+      window.addEventListener('pointerdown', begin, true); window.addEventListener('pointerup', end, true);
+      root.addEventListener('touchstart', begin, { passive: true }); root.addEventListener('touchend', end);
+      root.addEventListener('click', (e) => { const t = hit(e); if (!t || performance.now() - last < 700) return; last = performance.now(); fn(t, e); });
+      root.addEventListener('keydown', (e) => { if ((e.key !== 'Enter' && e.key !== ' ') || e.repeat) return; const t = hit(e); if (!t) return; e.preventDefault(); last = performance.now(); fn(t, e); });
+    }
+    const tide = document.getElementById('tide'), send = document.getElementById('send');
+    onActivate(send, '#send', () => { tide.wave(1); send.classList.add('on'); setTimeout(() => send.classList.remove('on'), 140); });
+    const tools = document.querySelector('.tools'), hint = document.getElementById('hint');
+    const HINT = {
+      write: '<b>Drag on the sand</b> to write with light · drag through the water · <kbd>Space</kbd> sends a wave',
+      castle: '<b>Tap the sand</b> for a tower, drag to build a wall · <kbd>Space</kbd> sends a wave to take it',
+      stone: '<b>Tap the sea</b> to skip a stone · aim far for more skips · <kbd>Space</kbd> sends a wave',
+    };
+    const pick = (t) => { tide.tool = t; hint.innerHTML = HINT[t]; tools.querySelectorAll('button').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.tool === t))); };
+    onActivate(tools, '[data-tool]', (b) => pick(b.dataset.tool));
+    tools.addEventListener('keydown', (e) => { const L = ['write', 'castle', 'stone'], i = L.indexOf(tide.tool), d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (!d) return; e.preventDefault(); pick(L[(i + d + 3) % 3]); tools.querySelector(`[data-tool="${tide.tool}"]`).focus(); });
+  })();
+  </script>
+
+  <script>
+  /* film mode: ?film=16x9 or ?film=9x16 plays a scripted 14 s take, frame by frame (window.__film.frame(i) for a capture,
+     or add &play to watch it live). A splash, a wake, "hello" written on the sand, and the wave that takes it. */
+  (() => {
+    const Q = new URLSearchParams(location.search), demo = Q.get('demo'), mode = Q.get('film') || (demo ? '16x9' : null), take = demo || Q.get('take') || 'hello'; if (!mode) return;
+    document.documentElement.classList.add(demo ? 'demo' : 'film', 'film-' + mode);
+    const tide = document.getElementById('tide'), FPS = 60, H0 = .33; let N = 14 * FPS;
+    // cursive "hello" as one stroke of cubic curves, in letter units (x-height 1, y up)
+    const C = [[0,.25,.35,.55,.95,1.6,.9,2.15],[.9,2.15,.85,2.45,.45,2.4,.5,1.9],[.5,1.9,.55,1.2,.5,.5,.45,0],[.45,0,.6,.6,.85,.95,1.15,.95],[1.15,.95,1.45,.95,1.4,.4,1.45,.15],[1.45,.15,1.5,0,1.7,0,1.85,.15],
+      [1.85,.15,2,.3,2.45,.45,2.45,.75],[2.45,.75,2.45,1,2.05,1,2,.7],[2,.7,1.95,.3,2.2,0,2.5,.02],[2.5,.02,2.7,0,2.85,.15,2.95,.35],
+      [2.95,.35,3.1,.8,3.4,1.7,3.35,2.15],[3.35,2.15,3.3,2.45,2.95,2.35,3,1.9],[3,1.9,3.05,1.2,3,.4,3.15,.1],[3.15,.1,3.3,-.05,3.5,.1,3.6,.35],
+      [3.6,.35,3.75,.8,4.05,1.7,4,2.15],[4,2.15,3.95,2.45,3.6,2.35,3.65,1.9],[3.65,1.9,3.7,1.2,3.65,.4,3.8,.1],[3.8,.1,3.95,-.05,4.15,.1,4.25,.35],
+      [4.25,.35,4.3,.75,4.55,.98,4.8,.95],[4.8,.95,4.4,1,4.2,.55,4.35,.2],[4.35,.2,4.5,-.05,4.95,0,5.05,.4],[5.05,.4,5.12,.75,4.95,1,4.8,.95],[4.8,.95,5,.95,5.3,.85,5.6,.9]];
+    const pts = [];
+    for (const c of C) for (let k = pts.length ? 1 : 0; k <= 24; k++) { const t = k / 24, u = 1 - t;
+      pts.push([u*u*u*c[0] + 3*u*u*t*c[2] + 3*u*t*t*c[4] + t*t*t*c[6], u*u*u*c[1] + 3*u*u*t*c[3] + 3*u*t*t*c[5] + t*t*t*c[7]]); }
+    const acc = [0]; for (let k = 1; k < pts.length; k++) acc.push(acc[k - 1] + Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]));
+    const at = (f) => { const L = f * acc[acc.length - 1]; let k = 1; while (k < acc.length - 1 && acc[k] < L) k++; const u = (L - acc[k - 1]) / (acc[k] - acc[k - 1] || 1); return [pts[k - 1][0] + (pts[k][0] - pts[k - 1][0]) * u, pts[k - 1][1] + (pts[k][1] - pts[k - 1][1]) * u]; };
+    const yv = (v) => H0 + v * (1 - H0);
+    let word = null;
+    const place = () => { // the word lies flat on the sand, so it foreshortens like real writing on a beach
+      const A = tide._W / tide._H, vb = mode === '9x16' ? .84 : .88, Zb = 1 / (1.25 * (1 - H0) * vb), sc = Math.min(1.4, .74 * A * 1.25 * Zb) / 5.6;
+      word = (u, w) => { const p = tide._proj((u - 2.8) * sc, 0, Zb + w * sc); return [p.x / tide._W, p.y / tide._H]; };
+    };
+    const T = (s) => Math.round(s * FPS), ev = {};
+    const on = (s, fn) => { (ev[T(s)] = ev[T(s)] || []).push(fn); };
+    const yvAt = (x, dv) => yv(tide.s0[Math.round(x * tide.NX)] + dv);
+    on(0, () => { tide.setAttribute('tide', 30); tide.tool = take === 'hello' ? 'write' : take; tide.film(true); place(); Object.assign(tide, { _t: 0, _ts: 0, _next: 1e9, _waves: [], _rings: [], _P: [], _cs: [], _st: [] }); });
+    const clicks = [], per = [];
+    if (demo) {
+      // the page as a person uses it: a cursor picks the tool in the bar, uses it on the shore, and sends a wave
+      N = Math.round(({ write: 9, castle: 9.5, stone: 9 })[demo] * FPS);
+      const cur = document.createElement('div'); cur.id = 'cur';
+      cur.innerHTML = '<i></i><svg viewBox="0 0 21 30"><path d="M2 1.5v23.2l5.6-5.5 3.7 8.6 3.9-1.7-3.7-8.5h7.9z" fill="#111" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+      document.body.append(cur);
+      const ring = cur.querySelector('i'), arrow = cur.querySelector('svg');
+      let cp = [760, 250], pressF = -99;
+      const pg = (x, y) => { const r = tide.getBoundingClientRect(); return [r.left + x * r.width, r.top + y * r.height]; };
+      const ctr = (sel) => { const r = document.querySelector(sel).getBoundingClientRect(); return [r.left + r.width * .5, r.top + r.height * .58]; };
+      const ease = (u) => (u < .5 ? 4 * u * u * u : 1 - (-2 * u + 2) ** 3 / 2);    // power3.inOut: one calm move
+      const glide = (t0, t1, to) => { let from, dst; const a = T(t0), b = T(t1);
+        for (let f = a; f <= b; f++) on(f / FPS, () => { if (f === a) { from = cp.slice(); dst = to(); } const e = ease((f - a) / (b - a)); cp = [from[0] + (dst[0] - from[0]) * e, from[1] + (dst[1] - from[1]) * e]; }); };
+      // a press on a bar button goes through its keyboard path (Enter), which the page handles at once; a synthetic click
+      // can land inside the bar's real-time double-press guard when frames are stepped faster than real time
+      const hitKey = (sel) => document.querySelector(sel).dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+      const click = (t, sel, fn) => on(t, () => { pressF = Math.round(t * FPS); clicks.push(t); fn ? fn() : hitKey(sel); });
+      const send = (t, fn) => { click(t, '#send', fn); const b = document.getElementById('send'); on(t, () => b.classList.add('on')); on(t + .14, () => b.classList.remove('on')); };
+      const toolBtn = (k) => `.tools [data-tool="${k}"]`;
+      const before = { write: 'stone', castle: 'write', stone: 'castle' }[demo];
+      on(0, () => hitKey(toolBtn(before)));
+      // every frame: draw the cursor, its press, and the hover of whatever it is over
+      per.push((i) => {
+        cur.style.transform = `translate(${cp[0].toFixed(2)}px, ${cp[1].toFixed(2)}px)`;
+        const d = i - pressF, k = d >= 0 && d < 9 ? 1 - .12 * Math.sin(Math.PI * d / 9) : 1; arrow.style.transform = `scale(${k})`;
+        const u = d >= 0 && d < 26 ? d / 26 : 1; ring.style.opacity = d >= 0 && d < 26 ? (1 - u) * .9 : 0; ring.style.transform = `scale(${.4 + .9 * (1 - (1 - u) ** 3)})`;
+        document.querySelectorAll('.tools button, .send').forEach((b) => { const r = b.getBoundingClientRect(); b.classList.toggle('hov', cp[0] > r.left && cp[0] < r.right && cp[1] > r.top && cp[1] < r.bottom); });
+      });
+      glide(.4, 1.3, () => ctr(toolBtn(demo))); click(1.4, toolBtn(demo));
+      if (demo === 'write') {
+        on(0, () => { tide._spawn(.55, -3.5, true); tide._spawn(.4, .8, true); });
+        glide(1.7, 2.6, () => pg(...word(...at(0))));
+        const w0 = T(2.7), w1 = T(6.4);
+        on(2.7, () => { const [x, y] = word(...at(0)); tide.press(x, y); pressF = w0; });
+        for (let f = w0 + 1; f <= w1; f++) { const u = (f - w0) / (w1 - w0), e = u * .82 + .18 * u * u * (3 - 2 * u); on(f / FPS, () => { const [x, y] = word(...at(e)); tide.drag(x, y); cp = pg(x, y); }); }
+        on(6.42, () => { const [x, y] = word(...at(1)); tide.lift(x, y); });
+        glide(6.6, 7.5, () => ctr('#send')); send(7.6, () => tide._spawn(1.12, null, false, .05));
+      } else if (demo === 'castle') {
+        on(0, () => { tide._spawn(.45, -3.2, true); tide._spawn(.35, 1.4, true); });
+        const v0 = .24, x0 = .33, x1 = .67, yA = (x) => yvAt(x, v0);
+        glide(1.7, 2.5, () => pg(x0, yA(x0))); on(2.6, () => { tide.press(x0, yA(x0)); pressF = T(2.6); });
+        const a = T(2.9), b = T(3.9);
+        for (let f = a; f <= b; f++) { const u = (f - a) / (b - a), e = u * u * (3 - 2 * u), x = x0 + (x1 - x0) * e, y = yA(x) - .012 * Math.sin(e * Math.PI); on(f / FPS, () => { tide.drag(x, y); cp = pg(x, y); }); }
+        on(3.95, () => tide.lift(x1, yA(x1)));
+        const xm = (x0 + x1) / 2, ym = () => yvAt(xm, v0 + .12);
+        glide(4.2, 4.9, () => pg(xm, ym())); on(5.0, () => { tide.press(xm, ym()); pressF = T(5.0); }); on(5.05, () => tide.lift(xm, ym()));
+        glide(6.3, 7.3, () => ctr('#send')); send(7.4, () => tide._spawn(1.1, null, false, tide._reach(1.1)));
+      } else {
+        on(0, () => { tide._spawn(.55, -3.5, true); tide._spawn(.45, 3, true); tide._spawn(.7, 8.4, true); });
+        const tapAt = (t, x, v) => { glide(t - 1.0, t - .1, () => pg(x, yv(v))); on(t, () => { tide.press(x, yv(v)); pressF = T(t); clicks.push(t); }); on(t + 1 / FPS, () => tide.lift(x, yv(v))); };
+        tapAt(2.7, .76, .3); tapAt(5.4, .56, .22);
+      }
+    } else if (take === 'castle') {
+      // a castle goes up on the sand: a tower, a wall to a second tower, a gate tower in front; then the sea comes for it
+      on(0, () => { tide._spawn(.45, -3.2, true); tide._spawn(.35, 1.4, true); });
+      const v0 = mode === '9x16' ? .26 : .24, x0 = mode === '9x16' ? .26 : .33, x1 = mode === '9x16' ? .74 : .67;
+      on(.7, () => { tide.press(x0, yvAt(x0, v0)); }); on(.8, () => {});
+      const a = T(1.0), b = T(2.0);
+      for (let f = a; f <= b; f++) { const u = (f - a) / (b - a), e = u * u * (3 - 2 * u), x = x0 + (x1 - x0) * e; on(f / FPS, () => tide.drag(x, yvAt(x, v0) - .012 * Math.sin(e * Math.PI))); }
+      on(2.05, () => tide.lift(x1, yvAt(x1, v0)));
+      on(2.7, () => { const x = (x0 + x1) / 2; tide.press(x, yvAt(x, v0 + .12)); }); on(2.75, () => { const x = (x0 + x1) / 2; tide.lift(x, yvAt(x, v0 + .12)); });
+      on(4.3, () => { tide._spawn(1.1, null, true, tide._reach(1.1)); });
+      on(8.6, () => { tide._spawn(1.2, null, true, tide._reach(1.2) + .05); });
+    } else if (take === 'stone') {
+      // three stones skipped from the shore: one down the moon's path, one to the left, one long throw
+      on(0, () => { tide._spawn(.55, -3.5, true); tide._spawn(.45, 3, true); tide._spawn(.7, 8.4, true); });
+      const tap = (s, x, v) => { on(s, () => tide.press(x, yv(v))); on(s + 1 / FPS, () => tide.lift(x, yv(v))); };
+      tap(.6, mode === '9x16' ? .74 : .79, .3); tap(4.4, .3, .36); tap(8.2, mode === '9x16' ? .55 : .58, .22);
+    } else {
+      on(0, () => { tide._spawn(.55, -3.5, true); tide._spawn(.4, .8, true); tide._spawn(1.12, 4.3, true, .05); tide._spawn(.75, 8.6, true); });
+    // a hand trailing through the water: in, a slow S through the shallows, and out
+    const hand = (t0, t1, path) => { const a = T(t0), b = T(t1); on(t0, () => tide.press(...path(0)));
+      for (let f = a + 1; f <= b; f++) { const u = (f - a) / (b - a), e = u * u * (3 - 2 * u) * .7 + u * .3; on(f / FPS, () => tide.drag(...path(e))); }
+      on(t1 + 1 / FPS, () => tide.lift(...path(1))); };
+    hand(.5, 1.7, (u) => [.6 + .2 * u, yv(.25 + .08 * u + .025 * Math.sin(u * 6))]);
+    hand(1.9, 3.0, (u) => [.16 + .3 * u, yv(.3 + .05 * Math.sin(u * 5.5) + .04 * u)]);
+    const w0 = T(3.2), w1 = T(6.7);
+    on(3.2, () => { const [x, y] = word(...at(0)); tide.press(x, y); });
+    for (let f = w0 + 1; f <= w1; f++) { const u = (f - w0) / (w1 - w0), e = u * .82 + .18 * u * u * (3 - 2 * u); on(f / FPS, () => { const [x, y] = word(...at(e)); tide.drag(x, y); }); }
+    on(6.72, () => { const [x, y] = word(...at(1)); tide.lift(x, y); });
+    }
+    window.__film = { N, FPS, clicks, frame(i) { (ev[i] || []).forEach((fn) => fn()); per.forEach((fn) => fn(i)); tide.filmStep(); } };
+    if (Q.has('play')) { let i = 0; const tick = () => { if (i >= N) { location.reload(); return; } window.__film.frame(i++); requestAnimationFrame(tick); }; document.fonts.ready.then(() => requestAnimationFrame(tick)); }
+  })();
+  </script>
+</body>
+</html>
